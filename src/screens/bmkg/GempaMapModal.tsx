@@ -5,12 +5,13 @@ import {
   StyleSheet,
   Modal,
   TouchableOpacity,
+  ScrollView,
   Dimensions,
 } from 'react-native';
-import MapView, { Marker, PROVIDER_DEFAULT } from 'react-native-maps';
 import { Card, Badge } from '../../components/common';
 import { Colors, Typography, Spacing, BorderRadius } from '../../theme';
 import { Gempa } from '../../types';
+import LeafletMap from '../../components/maps/LeafletMap';
 
 interface GempaMapModalProps {
   visible: boolean;
@@ -47,10 +48,10 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
   // Helper function to get magnitude color
   const getMagnitudeColor = (magnitudeStr: string): string => {
     const magnitude = getMagnitudeValue(magnitudeStr);
-    if (magnitude >= 7.0) return Colors.error;
-    if (magnitude >= 6.0) return Colors.warning;
-    if (magnitude >= 5.0) return Colors.info;
-    return Colors.success;
+    if (magnitude >= 7.0) return '#DC2626'; // Colors.error
+    if (magnitude >= 6.0) return '#F59E0B'; // Colors.warning
+    if (magnitude >= 5.0) return '#3B82F6'; // Colors.info
+    return '#10B981'; // Colors.success
   };
 
   // Check if gempa was felt
@@ -76,38 +77,24 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
 
         {/* Map View */}
         {coordinates ? (
-          <MapView
-            provider={PROVIDER_DEFAULT}
-            style={styles.map}
-            initialRegion={{
-              latitude: coordinates.latitude,
-              longitude: coordinates.longitude,
-              latitudeDelta: 2.5,
-              longitudeDelta: 2.5,
-            }}
-          >
-            <Marker
-              coordinate={{
-                latitude: coordinates.latitude,
-                longitude: coordinates.longitude,
-              }}
-              title={`M ${gempa.Magnitude}`}
-              description={gempa.Wilayah}
-            >
-              <View style={[styles.markerContainer, { backgroundColor: getMagnitudeColor(gempa.Magnitude) }]}>
-                <Text style={styles.markerText}>M {gempa.Magnitude}</Text>
-              </View>
-            </Marker>
-          </MapView>
+          <View style={styles.mapContainer}>
+            <LeafletMap
+              latitude={coordinates.latitude}
+              longitude={coordinates.longitude}
+              markerTitle={`M ${gempa.Magnitude}`}
+              markerDescription={gempa.Wilayah}
+              markerColor={getMagnitudeColor(gempa.Magnitude)}
+            />
+          </View>
         ) : (
           <View style={styles.mapPlaceholder}>
-            <Text style={styles.mapPlaceholderText}>⚠️</Text>
+            <Text style={styles.mapPlaceholderIcon}>⚠️</Text>
             <Text style={styles.mapPlaceholderText}>Koordinat tidak tersedia</Text>
           </View>
         )}
 
-        {/* Earthquake Details Card */}
-        <View style={styles.detailsContainer}>
+        {/* Earthquake Details */}
+        <ScrollView style={styles.detailsContainer}>
           <Card elevation="medium" padding="medium">
             {/* Magnitude & Badge */}
             <View style={styles.gempaHeader}>
@@ -174,7 +161,7 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
           <TouchableOpacity style={styles.closeButtonBottom} onPress={onClose}>
             <Text style={styles.closeButtonBottomText}>Tutup</Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -215,22 +202,24 @@ const styles = StyleSheet.create({
     color: Colors.text.secondary,
     fontWeight: '600',
   },
-  map: {
-    width: '100%',
+  mapContainer: {
     height: SCREEN_HEIGHT * 0.5,
+    backgroundColor: '#f5f5f5',
   },
   mapPlaceholder: {
-    width: '100%',
     height: SCREEN_HEIGHT * 0.5,
     backgroundColor: Colors.background.tertiary,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  mapPlaceholderIcon: {
+    fontSize: 48,
+    marginBottom: Spacing.sm,
+  },
   mapPlaceholderText: {
     fontFamily: Typography.fontFamily.medium,
     fontSize: Typography.fontSize.base,
     color: Colors.text.tertiary,
-    marginTop: Spacing.sm,
   },
   detailsContainer: {
     padding: Spacing.lg,
@@ -311,24 +300,13 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSize.sm,
     color: Colors.info,
   },
-  markerContainer: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs,
-    borderRadius: BorderRadius.full,
-    backgroundColor: Colors.error,
-  },
-  markerText: {
-    fontFamily: Typography.fontFamily.bold,
-    fontSize: Typography.fontSize.sm,
-    color: Colors.white,
-    fontWeight: '700',
-  },
   closeButtonBottom: {
     backgroundColor: Colors.primary,
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.md,
     alignItems: 'center',
     marginTop: Spacing.md,
+    marginBottom: Spacing.md,
   },
   closeButtonBottomText: {
     fontFamily: Typography.fontFamily.semibold,

@@ -69,7 +69,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async () => {
     try {
-      await authService.logout();
+      const response = await authService.logout();
+      console.log('Logout response:', response.message);
       setUser(null);
     } catch (error) {
       console.error('Logout error:', error);

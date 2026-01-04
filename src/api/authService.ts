@@ -80,15 +80,27 @@ class AuthService {
 
   /**
    * Logout user
+   * Response: { success: true, message: "Logout berhasil" }
    */
-  async logout(): Promise<void> {
+  async logout(): Promise<{ success: boolean; message: string }> {
     try {
-      await apiClient.post(API_ROUTES.AUTH.LOGOUT);
+      const response = await apiClient.post<{
+        success: boolean;
+        message: string;
+      }>(API_ROUTES.AUTH.LOGOUT);
+
+      // Return the response data
+      return response.data;
     } catch (error) {
       // Continue with logout even if API call fails
       console.error('Logout API call failed:', error);
+      // Return default response
+      return {
+        success: true,
+        message: 'Logout berhasil (offline)',
+      };
     } finally {
-      // Clear local storage
+      // Always clear local storage
       await SafeStorage.multiRemove([
         STORAGE_KEYS.ACCESS_TOKEN,
         STORAGE_KEYS.REFRESH_TOKEN,
