@@ -1,38 +1,31 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
+ * SIMONTA BENCANA - Sistem Informasi Monitoring Bencana
+ * Aplikasi React Native untuk Pelaporan dan Monitoring Bencana
  *
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import React from 'react';
+import { StatusBar, StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider } from './src/context/AuthContext';
+import { QueryProvider } from './src/context/QueryProvider';
+import RootNavigator from './src/navigation/RootNavigator';
+import { Colors } from './src/theme';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <QueryProvider>
+        <AuthProvider>
+          <StatusBar
+            barStyle="dark-content"
+            backgroundColor={Colors.white}
+          />
+          <RootNavigator />
+        </AuthProvider>
+      </QueryProvider>
     </SafeAreaProvider>
-  );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
   );
 }
 

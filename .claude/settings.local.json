@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx react-native link:*)",
+      "Bash(cat:*)",
+      "Bash(ls:*)",
+      "Bash(gradlew:*)",
+      "Bash(cmd.exe:*)",
+      "Bash(del:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
