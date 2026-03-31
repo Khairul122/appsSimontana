@@ -21,6 +21,7 @@ export interface InputProps {
   autoCorrect?: boolean;
   error?: string;
   disabled?: boolean;
+  editable?: boolean;
   multiline?: boolean;
   numberOfLines?: number;
   icon?: React.ReactNode;
@@ -43,6 +44,7 @@ const Input: React.FC<InputProps> = ({
   autoCorrect = false,
   error,
   disabled = false,
+  editable,
   multiline = false,
   numberOfLines = 1,
   icon,
@@ -70,7 +72,7 @@ const Input: React.FC<InputProps> = ({
         ? Colors.border.focus
         : Colors.border.default,
       borderRadius: BorderRadius.md,
-      opacity: disabled ? 0.5 : 1,
+      opacity: disabled || editable === false ? 0.5 : 1,
     };
   };
 
@@ -113,7 +115,7 @@ const Input: React.FC<InputProps> = ({
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={autoCorrect}
-          editable={!disabled}
+          editable={editable !== undefined ? editable : !disabled}
           multiline={multiline}
           numberOfLines={numberOfLines}
           maxLength={maxLength}
@@ -145,9 +147,8 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   label: {
-    fontFamily: 'System',
-    fontSize: 14,
-    fontWeight: '600',
+    fontFamily: Typography.fontFamily.medium,
+    fontSize: Typography.fontSize.sm,
     color: Colors.text.primary,
     marginBottom: Spacing.xs,
   },
@@ -155,9 +156,9 @@ const styles = StyleSheet.create({
     marginHorizontal: Spacing.xs,
   },
   errorText: {
-    fontFamily: 'System',
-    fontSize: 12,
-    color: Colors.error,
+    fontFamily: Typography.fontFamily.regular,
+    fontSize: Typography.fontSize.xs,
+    color: Colors.accent.red,
     marginTop: Spacing.xs,
   },
 });

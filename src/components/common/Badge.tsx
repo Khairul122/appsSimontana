@@ -4,7 +4,7 @@ import { Colors, Typography, BorderRadius, Spacing } from '../../theme';
 
 export interface BadgeProps {
   text: string;
-  variant?: 'success' | 'warning' | 'error' | 'info' | 'gray';
+  variant?: 'success' | 'warning' | 'error' | 'info' | 'gray' | 'rendah' | 'sedang' | 'tinggi' | 'kritis';
   size?: 'small' | 'medium' | 'large';
   style?: ViewStyle;
 }
@@ -15,15 +15,35 @@ const Badge: React.FC<BadgeProps> = ({
   size = 'medium',
   style,
 }) => {
+  const getColors = () => {
+    switch (variant) {
+      case 'success': return { bg: Colors.status.success + '20', text: Colors.status.success };
+      case 'warning': return { bg: Colors.status.warning + '20', text: Colors.status.warning };
+      case 'error': return { bg: Colors.status.error + '20', text: Colors.status.error };
+      case 'gray': return { bg: Colors.background.tertiary, text: Colors.text.secondary };
+      
+      // Disaster mapped variants
+      case 'rendah': return { bg: Colors.disaster.rendah + '20', text: Colors.disaster.rendah };
+      case 'sedang': return { bg: Colors.disaster.sedang + '20', text: Colors.disaster.sedang };
+      case 'tinggi': return { bg: Colors.disaster.tinggi + '20', text: Colors.disaster.tinggi };
+      case 'kritis': return { bg: Colors.disaster.kritis + '20', text: Colors.disaster.kritis };
+      
+      // Info
+      default: return { bg: Colors.status.info + '20', text: Colors.status.info };
+    }
+  };
+
   const getBadgeStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
       alignSelf: 'flex-start',
       paddingHorizontal: Spacing.sm,
       paddingVertical: Spacing.xs,
       borderRadius: BorderRadius.full,
+      backgroundColor: getColors().bg,
+      borderWidth: 1,
+      borderColor: getColors().text + '40', // slightly transparent border
     };
 
-    // Size
     switch (size) {
       case 'small':
         baseStyle.paddingHorizontal = Spacing.xs;
@@ -35,46 +55,15 @@ const Badge: React.FC<BadgeProps> = ({
         break;
     }
 
-    // Variant
-    switch (variant) {
-      case 'success':
-        baseStyle.backgroundColor = Colors.successLight;
-        break;
-      case 'warning':
-        baseStyle.backgroundColor = Colors.warningLight;
-        break;
-      case 'error':
-        baseStyle.backgroundColor = Colors.errorLight;
-        break;
-      case 'gray':
-        baseStyle.backgroundColor = Colors.gray[200];
-        break;
-      default:
-        baseStyle.backgroundColor = Colors.infoLight;
-    }
-
     return baseStyle;
   };
 
   const getTextStyle = () => {
-    const baseTextStyle = {
+    return {
       fontFamily: Typography.fontFamily.semibold,
-      fontSize: Typography.fontSize.sm,
+      fontSize: size === 'small' ? Typography.fontSize.xs : size === 'large' ? Typography.fontSize.base : Typography.fontSize.sm,
+      color: getColors().text,
     };
-
-    // Variant
-    switch (variant) {
-      case 'success':
-        return { ...baseTextStyle, color: Colors.successDark };
-      case 'warning':
-        return { ...baseTextStyle, color: Colors.warningDark };
-      case 'error':
-        return { ...baseTextStyle, color: Colors.errorDark };
-      case 'gray':
-        return { ...baseTextStyle, color: Colors.gray[700] };
-      default:
-        return { ...baseTextStyle, color: Colors.infoDark };
-    }
   };
 
   return (

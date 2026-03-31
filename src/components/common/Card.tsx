@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  View,
-  StyleSheet,
-  ViewStyle,
-  TouchableOpacity,
-} from 'react-native';
-import { Colors, BorderRadius, Spacing, Shadows } from '../../theme';
+import { View, StyleSheet, ViewStyle, TouchableOpacity } from 'react-native';
+import { Colors, BorderRadius, Spacing } from '../../theme';
 
 export interface CardProps {
   children: React.ReactNode;
@@ -40,13 +35,31 @@ const Card: React.FC<CardProps> = ({
       case 'none':
         break;
       case 'small':
-        Object.assign(baseStyle, Shadows.small);
+        Object.assign(baseStyle, {
+          shadowColor: Colors.shadow.default,
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.18,
+          shadowRadius: 4,
+          elevation: 2,
+        });
         break;
       case 'medium':
-        Object.assign(baseStyle, Shadows.medium);
+        Object.assign(baseStyle, {
+          shadowColor: Colors.shadow.default,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.22,
+          shadowRadius: 8,
+          elevation: 4,
+        });
         break;
       case 'large':
-        Object.assign(baseStyle, Shadows.large);
+        Object.assign(baseStyle, {
+          shadowColor: Colors.shadow.default,
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.28,
+          shadowRadius: 14,
+          elevation: 8,
+        });
         break;
     }
 
@@ -87,11 +100,7 @@ const Card: React.FC<CardProps> = ({
     );
   }
 
-  return (
-    <View style={[styles.card, getCardStyle(), style]}>
-      {children}
-    </View>
-  );
+  return <View style={[styles.card, getCardStyle(), style]}>{children}</View>;
 };
 
 const styles = StyleSheet.create({

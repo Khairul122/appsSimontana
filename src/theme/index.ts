@@ -1,117 +1,85 @@
 import { StatusBarStyle } from 'react-native';
 
-// ==================== COLOR PALETTE ====================
-// Modern, formal color scheme for disaster management app
 export const Colors = {
-  // Primary Colors - Professional Blue
-  primary: '#1E40AF',
-  primaryLight: '#3B82F6',
-  primaryDark: '#1E3A8A',
-  primaryGradient: ['#2563EB', '#1E40AF'],
-
-  // Secondary Colors - Teal/Green for safety
-  secondary: '#0D9488',
-  secondaryLight: '#14B8A6',
-  secondaryDark: '#0F766E',
-
-  // Accent Colors - Orange/Amber for alerts
-  accent: '#F59E0B',
-  accentLight: '#FBBF24',
-  accentDark: '#D97706',
-
-  // Status Colors
-  success: '#10B981',
-  successLight: '#34D399',
-  successDark: '#059669',
-
-  warning: '#F59E0B',
-  warningLight: '#FBBF24',
-  warningDark: '#D97706',
-
-  error: '#EF4444',
-  errorLight: '#F87171',
-  errorDark: '#DC2626',
-
-  info: '#3B82F6',
-  infoLight: '#60A5FA',
-  infoDark: '#2563EB',
-
-  // Neutral Colors - Modern Gray Scale
-  white: '#FFFFFF',
-  black: '#000000',
-
-  gray: {
-    50: '#F9FAFB',
-    100: '#F3F4F6',
-    200: '#E5E7EB',
-    300: '#D1D5DB',
-    400: '#9CA3AF',
-    500: '#6B7280',
-    600: '#4B5563',
-    700: '#374151',
-    800: '#1F2937',
-    900: '#111827',
-    950: '#030712',
-  },
-
-  // Background Colors
   background: {
-    primary: '#FFFFFF',
-    secondary: '#F9FAFB',
-    tertiary: '#F3F4F6',
+    primary: '#F8FBFF',
+    secondary: '#FFFFFF',
+    tertiary: '#EAF4FF',
     card: '#FFFFFF',
-    input: '#F9FAFB',
-    disabled: '#F3F4F6',
+    input: '#F6F9FF',
+    disabled: '#D7E3F2',
   },
 
-  // Text Colors
-  text: {
-    primary: '#111827',
-    secondary: '#6B7280',
-    tertiary: '#9CA3AF',
-    inverse: '#FFFFFF',
-    link: '#2563EB',
+  primary: '#F97316',
+  primaryLight: '#FB923C',
+  primaryDark: '#C2410C',
+
+  accent: {
+    red: '#DC2626',
+    amber: '#F59E0B',
+    safe: '#0EA5A3',
+  },
+
+  disaster: {
+    rendah: '#0EA5A3',
+    sedang: '#F59E0B',
+    tinggi: '#F97316',
+    kritis: '#DC2626',
+  },
+
+  status: {
+    info: '#0284C7',
+    success: '#16A34A',
+    warning: '#F59E0B',
     error: '#DC2626',
-    success: '#059669',
+    draft: '#64748B',
   },
 
-  // Border Colors
+  text: {
+    primary: '#0F172A',
+    secondary: '#334155',
+    tertiary: '#64748B',
+    inverse: '#FFFFFF',
+    error: '#B91C1C',
+    success: '#166534',
+  },
+
   border: {
-    light: '#E5E7EB',
-    default: '#D1D5DB',
-    dark: '#9CA3AF',
-    focus: '#3B82F6',
-    error: '#EF4444',
-    success: '#10B981',
+    light: '#E2E8F0',
+    default: '#CBD5E1',
+    dark: '#94A3B8',
+    focus: '#0284C7',
+    error: '#DC2626',
   },
 
-  // Overlay Colors
   overlay: {
-    light: 'rgba(255, 255, 255, 0.9)',
-    dark: 'rgba(0, 0, 0, 0.5)',
-    medium: 'rgba(0, 0, 0, 0.3)',
+    dark: 'rgba(15, 23, 42, 0.55)',
+    medium: 'rgba(15, 23, 42, 0.35)',
+    light: 'rgba(15, 23, 42, 0.15)',
   },
 
-  // Shadow Colors
   shadow: {
-    light: 'rgba(0, 0, 0, 0.05)',
-    default: 'rgba(0, 0, 0, 0.1)',
-    medium: 'rgba(0, 0, 0, 0.15)',
-    dark: 'rgba(0, 0, 0, 0.2)',
+    glow: 'rgba(249, 115, 22, 0.25)',
+    default: 'rgba(15, 23, 42, 0.12)',
   },
 } as const;
 
-// ==================== TYPOGRAPHY ====================
+export const Gradients = {
+  hero: ['#F97316', '#0284C7'] as [string, string],
+  danger: ['#DC2626', '#B91C1C'] as [string, string],
+  warning: ['#F59E0B', '#FB923C'] as [string, string],
+  card: ['#FFFFFF', '#F1F5F9'] as [string, string],
+  button: ['#F97316', '#EA580C'] as [string, string],
+};
+
 export const Typography = {
-  // Font Families
   fontFamily: {
-    regular: 'System',
-    medium: 'System',
-    semibold: 'System',
-    bold: 'System',
+    regular: 'Inter-Regular',
+    medium: 'Inter-Medium',
+    semibold: 'Inter-SemiBold',
+    bold: 'Inter-Bold',
   },
 
-  // Font Sizes (Scale: 4px base unit)
   fontSize: {
     xs: 10,
     sm: 12,
@@ -122,33 +90,16 @@ export const Typography = {
     '3xl': 24,
     '4xl': 30,
     '5xl': 36,
-    '6xl': 48,
   },
 
-  // Line Heights
-  lineHeight: {
-    tight: 1.25,
-    normal: 1.5,
-    relaxed: 1.75,
-  },
-
-  // Font Weights
   fontWeight: {
     regular: '400' as const,
     medium: '500' as const,
     semibold: '600' as const,
     bold: '700' as const,
   },
-
-  // Letter Spacing
-  letterSpacing: {
-    tight: -0.5,
-    normal: 0,
-    wide: 0.5,
-  },
 } as const;
 
-// ==================== SPACING ====================
 export const Spacing = {
   xs: 4,
   sm: 8,
@@ -158,11 +109,8 @@ export const Spacing = {
   '2xl': 24,
   '3xl': 32,
   '4xl': 40,
-  '5xl': 48,
-  '6xl': 64,
 } as const;
 
-// ==================== BORDER RADIUS ====================
 export const BorderRadius = {
   none: 0,
   xs: 2,
@@ -174,125 +122,43 @@ export const BorderRadius = {
   full: 9999,
 } as const;
 
-// ==================== SHADOWS ====================
-export const Shadows = {
-  none: {
-    shadowColor: 'transparent',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0,
-    shadowRadius: 0,
-    elevation: 0,
-  },
-  small: {
-    shadowColor: Colors.shadow.default,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  medium: {
-    shadowColor: Colors.shadow.default,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  large: {
-    shadowColor: Colors.shadow.medium,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  extraLarge: {
-    shadowColor: Colors.shadow.dark,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 1,
-    shadowRadius: 16,
-    elevation: 16,
-  },
-} as const;
-
-// ==================== LAYOUT ====================
 export const Layout = {
-  // Screen Padding
   screenPadding: {
     horizontal: Spacing.lg,
     vertical: Spacing.lg,
   },
-
-  // Container Max Width
-  containerMaxWidth: 1200,
-
-  // Header Height
   headerHeight: 56,
-
-  // Tab Bar Height
   tabBarHeight: 64,
-
-  // Border Radius
   buttonHeight: {
     small: 36,
-    medium: 44,
-    large: 52,
+    medium: 48,
+    large: 56,
   },
-
-  // Input Height
-  inputHeight: 48,
+  inputHeight: 52,
 } as const;
 
-// ==================== STATUS BAR ====================
 export const StatusBarConfig = {
   style: 'dark-content' as StatusBarStyle,
-  backgroundColor: Colors.white,
+  backgroundColor: Colors.background.primary,
   hidden: false,
 } as const;
 
-// ==================== ANIMATION ====================
-export const Animation = {
-  duration: {
-    fast: 200,
-    normal: 300,
-    slow: 500,
-  },
-  easing: {
-    easeIn: 'ease-in' as const,
-    easeOut: 'ease-out' as const,
-    easeInOut: 'ease-in-out' as const,
-  },
-} as const;
-
-// ==================== Z-INDEX ====================
 export const ZIndex = {
   dropdown: 1000,
   sticky: 1020,
   fixed: 1030,
   modalBackdrop: 1040,
   modal: 1050,
-  popover: 1060,
-  tooltip: 1070,
 } as const;
 
-// ==================== BREAKPOINTS (for web) ====================
-export const Breakpoints = {
-  sm: 640,
-  md: 768,
-  lg: 1024,
-  xl: 1280,
-  '2xl': 1536,
-} as const;
-
-// ==================== COMPLETE THEME ====================
 export const Theme = {
   Colors,
+  Gradients,
   Typography,
   Spacing,
   BorderRadius,
-  Shadows,
   Layout,
   StatusBarConfig,
-  Animation,
   ZIndex,
-  Breakpoints,
   dark: false,
 } as const;

@@ -39,11 +39,11 @@ const Dropdown: React.FC<DropdownProps> = ({
   const [isVisible, setIsVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const selectedItem = items.find((item) => item.value === value);
+  const selectedItem = items.find(item => item.value === value);
 
   const filteredItems = searchable
-    ? items.filter((item) =>
-        item.label.toLowerCase().includes(searchQuery.toLowerCase())
+    ? items.filter(item =>
+        item.label.toLowerCase().includes(searchQuery.toLowerCase()),
       )
     : items;
 
@@ -124,7 +124,7 @@ const Dropdown: React.FC<DropdownProps> = ({
                       <Text style={styles.emptyText}>Tidak ada data</Text>
                     </View>
                   ) : (
-                    filteredItems.map((item) => (
+                    filteredItems.map(item => (
                       <TouchableOpacity
                         key={item.value}
                         style={[
@@ -173,19 +173,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.background.secondary,
     borderWidth: 1,
-    borderColor: Colors.border.medium,
+    borderColor: Colors.border.default,
     borderRadius: BorderRadius.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     minHeight: 48,
   },
   dropdownButtonError: {
-    borderColor: Colors.error,
+    borderColor: Colors.status.error,
   },
   dropdownButtonDisabled: {
-    backgroundColor: Colors.gray[100],
+    backgroundColor: Colors.background.disabled,
     borderColor: Colors.border.light,
   },
   dropdownText: {
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontFamily: Typography.fontFamily.regular,
     fontSize: Typography.fontSize.xs,
-    color: Colors.error,
+    color: Colors.status.error,
     marginTop: Spacing.xs,
   },
   modalOverlay: {
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.background.secondary,
     borderTopLeftRadius: BorderRadius.xl,
     borderTopRightRadius: BorderRadius.xl,
     maxHeight: '70%',

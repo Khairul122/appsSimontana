@@ -5,7 +5,15 @@ import { LAPORAN_STATUS } from '../constants';
  * Format date to readable string
  */
 export const formatDate = (dateString: string): string => {
+  if (!dateString || dateString === 'null' || dateString === 'undefined') {
+    return '-';
+  }
+
   const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) {
+    return '-';
+  }
+
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);
@@ -29,7 +37,15 @@ export const formatDate = (dateString: string): string => {
  * Format date to full date string
  */
 export const formatFullDate = (dateString: string): string => {
+  if (!dateString || dateString === 'null' || dateString === 'undefined') {
+    return '-';
+  }
+
   const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) {
+    return '-';
+  }
+
   return date.toLocaleDateString('id-ID', {
     day: 'numeric',
     month: 'long',
@@ -43,7 +59,15 @@ export const formatFullDate = (dateString: string): string => {
  * Format date to short date string
  */
 export const formatShortDate = (dateString: string): string => {
+  if (!dateString || dateString === 'null' || dateString === 'undefined') {
+    return '-';
+  }
+
   const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) {
+    return '-';
+  }
+
   return date.toLocaleDateString('id-ID', {
     day: 'numeric',
     month: 'short',
@@ -195,7 +219,7 @@ export const calculateDistance = (
   lat1: number,
   lon1: number,
   lat2: number,
-  lon2: number
+  lon2: number,
 ): number => {
   const R = 6371; // Earth's radius in km
   const dLat = toRad(lat2 - lat1);
@@ -222,7 +246,7 @@ export const formatFileSize = (bytes: number): string => {
   const k = 1024;
   const sizes = ['Bytes', 'KB', 'MB', 'GB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 };
 
 /**

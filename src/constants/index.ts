@@ -13,18 +13,20 @@ export const API_ROUTES = {
     REFRESH: '/auth/refresh',
     ME: '/auth/me',
     ROLES: '/auth/roles',
+    CHECK_TOKEN: '/check-token',
   },
 
   // Laporan
   LAPORAN: {
     LIST: '/laporans',
+    BY_PELAPOR: (pelaporId: number) => `/laporans/pelapor/${pelaporId}`,
     DETAIL: (id: number) => `/laporans/${id}`,
+    WARGA_DETAIL_LENGKAP: (id: number) =>
+      `/warga/laporans/${id}/detail-lengkap`,
     CREATE: '/laporans',
     UPDATE: (id: number) => `/laporans/${id}`,
     DELETE: (id: number) => `/laporans/${id}`,
     STATISTICS: '/laporans/statistics',
-    VERIFIKASI: (id: number) => `/laporans/${id}/verifikasi`,
-    PROSES: (id: number) => `/laporans/${id}/proses`,
     RIWAYAT: (id: number) => `/laporans/${id}/riwayat`,
   },
 
@@ -36,12 +38,13 @@ export const API_ROUTES = {
 
   // BMKG
   BMKG: {
+    PREFIX: '/bmkg',
     SUMMARY: '/bmkg',
     GEMPA_TERBARU: '/bmkg/gempa/terbaru',
     GEMPA_TERKINI: '/bmkg/gempa/terkini',
     GEMPA_DIRASAKAN: '/bmkg/gempa/dirasakan',
     PRAKIRAAN_CUACA: '/bmkg/prakiraan-cuaca',
-    PERINGATAN_TSUNAMI: '/bmkg/peringatan-tsunami',
+    PERINGATAN_DINI_CUACA: '/bmkg/peringatan-dini-cuaca',
     CACHE_CLEAR: '/bmkg/cache/clear',
     CACHE_STATUS: '/bmkg/cache/status',
   },
@@ -104,7 +107,6 @@ export const API_ROUTES = {
 
 export const STORAGE_KEYS = {
   ACCESS_TOKEN: '@simonta_access_token',
-  REFRESH_TOKEN: '@simonta_refresh_token',
   USER_DATA: '@simonta_user_data',
   ONBOARDING_COMPLETED: '@simonta_onboarding_completed',
 } as const;

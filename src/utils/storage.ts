@@ -86,7 +86,8 @@ export class SafeStorage {
    */
   static async getAllKeys(): Promise<string[]> {
     try {
-      return await AsyncStorage.getAllKeys();
+      const keys = await AsyncStorage.getAllKeys();
+      return Array.from(keys);
     } catch (error) {
       console.error('Error getting all keys:', error);
       return [];

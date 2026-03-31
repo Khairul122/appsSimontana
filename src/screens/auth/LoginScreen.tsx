@@ -3,203 +3,289 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
+  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
-import { useAuth } from '../../context/AuthContext';
 import { useNavigation } from '@react-navigation/native';
-import { Button, Input, Card } from '../../components/common';
-import { Colors, Typography, Spacing, BorderRadius } from '../../theme';
-import { LoginRequest } from '../../types';
-import { AppAlert } from '../../utils';
+import LinearGradient from 'react-native-linear-gradient';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { useAuth } from '../../context/AuthContext';
+import { Colors, Typography, Spacing, Layout, BorderRadius } from '../../theme';
+import Input from '../../components/common/Input';
+import Button from '../../components/common/Button';
+import AppDialog from '../../components/common/AppDialog';
 
-const LoginScreen: React.FC = () => {
-  const { login } = useAuth();
-  const navigation = useNavigation();
-  const [formData, setFormData] = useState<LoginRequest>({
-    username: '',
-    password: '',
+export default function LoginScreen() {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [loginDialog, setLoginDialog] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    variant: 'info' | 'success' | 'warning' | 'error';
+  }>({
+    visible: false,
+    title: '',
+    message: '',
+    variant: 'info',
   });
-  const [errors, setErrors] = useState<Partial<Record<keyof LoginRequest, string>>>({});
-  const [isLoading, setIsLoading] = useState(false);
 
-  const validateForm = (): boolean => {
-    const newErrors: Partial<Record<keyof LoginRequest, string>> = {};
-
-    if (!formData.username) {
-      newErrors.username = 'Username wajib diisi';
-    }
-
-    if (!formData.password) {
-      newErrors.password = 'Password wajib diisi';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password minimal 6 karakter';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  const navigation = useNavigation<any>();
+  const { login, clearJustLoggedIn } = useAuth();
 
   const handleLogin = async () => {
-    if (!validateForm()) {
+    if (!username || !password) {
+      const message = 'Username dan password wajib diisi';
+      setErrorMsg(message);
+      setLoginDialog({
+        visible: true,
+        title: 'Login Gagal',
+        message,
+        variant: 'warning',
+      });
       return;
     }
 
-    setIsLoading(true);
     try {
-      await login(formData);
-      // Show success message
-      AppAlert.success(
-        'Autentikasi Berhasil',
-        'Anda telah berhasil masuk ke sistem. Mengalihkan ke dasbor utama...'
-      );
-      // Navigation will be handled automatically by RootNavigator
+      setLoading(true);
+      setErrorMsg('');
+      clearJustLoggedIn();
+      await login({ username, password });
     } catch (error: any) {
-      // Show detailed error message
-      AppAlert.error('Autentikasi Gagal', error);
+      const message =
+        error.message || 'Login gagal. Periksa kembali username dan password.';
+      setErrorMsg(message);
+      setLoginDialog({
+        visible: true,
+        title: 'Login Gagal',
+        message,
+        variant: 'error',
+      });
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.container}
     >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Logo Section */}
-        <View style={styles.logoSection}>
-          <View style={styles.logoContainer}>
-            <Text style={styles.logoIcon}>🛟</Text>
+      <LinearGradient colors={['#FFF7ED', '#E0F2FE']} style={styles.gradientBg}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.headerContainer}>
+            <View style={styles.logoContainer}>
+              <Icon
+                name="shield-checkmark"
+                size={64}
+                color={Colors.accent.red}
+              />
+            </View>
+            <Text style={styles.appName}>SIMONTANA</Text>
+            <Text style={styles.tagline}>
+              Sistem Informasi Manajemen Bencana
+            </Text>
           </View>
-          <Text style={styles.appName}>SIMONTA BENCANA</Text>
-          <Text style={styles.appSlogan}>Sistem Informasi Monitoring Bencana</Text>
-        </View>
 
-        {/* Login Form */}
-        <Card elevation="medium" padding="large">
-          <Text style={styles.title}>Login</Text>
-          <Text style={styles.subtitle}>Masuk untuk melanjutkan</Text>
+          <View style={styles.formContainer}>
+            <Text style={styles.welcomeText}>Masuk ke Akun Anda</Text>
 
-          <Input
-            label="Username"
-            value={formData.username}
-            onChangeText={(text) => setFormData({ ...formData, username: text })}
-            placeholder="Masukkan username"
-            error={errors.username}
-            autoCapitalize="none"
-            autoComplete="username"
-          />
+            {errorMsg ? (
+              <View style={styles.errorBanner}>
+                <Icon name="warning" size={16} color={Colors.accent.red} />
+                <Text style={styles.errorText}>{errorMsg}</Text>
+              </View>
+            ) : null}
 
-          <Input
-            label="Password"
-            value={formData.password}
-            onChangeText={(text) => setFormData({ ...formData, password: text })}
-            placeholder="Masukkan password"
-            secureTextEntry
-            error={errors.password}
-            autoComplete="password"
-          />
+            <Input
+              label="Username"
+              placeholder="Masukkan username Anda"
+              value={username}
+              onChangeText={setUsername}
+              icon={
+                <Icon
+                  name="person-outline"
+                  size={20}
+                  color={Colors.text.tertiary}
+                />
+              }
+              autoCapitalize="none"
+            />
 
-          <Button
-            title="Login"
-            onPress={handleLogin}
-            loading={isLoading}
-            fullWidth
-            size="large"
-          />
-        </Card>
+            <Input
+              label="Password"
+              placeholder="Masukkan password Anda"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              icon={
+                <Icon
+                  name="lock-closed-outline"
+                  size={20}
+                  color={Colors.text.tertiary}
+                />
+              }
+              rightIcon={
+                <TouchableOpacity
+                  onPress={() => setShowPassword(!showPassword)}
+                >
+                  <Icon
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={20}
+                    color={Colors.text.tertiary}
+                  />
+                </TouchableOpacity>
+              }
+            />
 
-        {/* Register Button */}
-        <Button
-          title="Daftar Akun Baru"
-          onPress={() => navigation.navigate('Register' as never)}
-          variant="outline"
-          size="large"
-          fullWidth
-        />
+            <TouchableOpacity style={styles.forgotPassword}>
+              <Text style={styles.forgotPasswordText}>Lupa Password?</Text>
+            </TouchableOpacity>
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Versi 2.0.0</Text>
-          <Text style={styles.footerText}>© 2025 SIMONTA BENCANA</Text>
-        </View>
-      </ScrollView>
+            <Button
+              title="Masuk"
+              onPress={handleLogin}
+              loading={loading}
+              fullWidth
+              variant="primary"
+              style={styles.loginBtn}
+            />
+
+            <View style={styles.registerContainer}>
+              <Text style={styles.registerText}>Belum punya akun? </Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+                <Text style={styles.registerLink}>Daftar Sekarang</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </LinearGradient>
+
+      <AppDialog
+        visible={loginDialog.visible}
+        title={loginDialog.title}
+        message={loginDialog.message}
+        variant={loginDialog.variant}
+        onCancel={() => setLoginDialog(prev => ({ ...prev, visible: false }))}
+        onConfirm={() => setLoginDialog(prev => ({ ...prev, visible: false }))}
+      />
     </KeyboardAvoidingView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background.secondary,
+  },
+  gradientBg: {
+    flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    padding: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding.horizontal,
     justifyContent: 'center',
+    paddingBottom: Spacing['4xl'],
   },
-  logoSection: {
+  headerContainer: {
     alignItems: 'center',
-    marginBottom: Spacing['2xl'],
+    marginBottom: Spacing['3xl'],
+    marginTop: Spacing['2xl'],
   },
   logoContainer: {
     width: 100,
     height: 100,
-    borderRadius: BorderRadius.full,
-    backgroundColor: Colors.primary,
+    borderRadius: 50,
+    backgroundColor: 'rgba(249, 115, 22, 0.14)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: Spacing.lg,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  logoIcon: {
-    fontSize: 50,
+    marginBottom: Spacing.md,
+    borderWidth: 1,
+    borderColor: 'rgba(249, 115, 22, 0.4)',
   },
   appName: {
     fontFamily: Typography.fontFamily.bold,
     fontSize: Typography.fontSize['3xl'],
     color: Colors.text.primary,
-    marginBottom: Spacing.xs,
-    textAlign: 'center',
+    letterSpacing: 2,
+    marginBottom: 4,
   },
-  appSlogan: {
-    fontFamily: Typography.fontFamily.regular,
-    fontSize: Typography.fontSize.base,
+  tagline: {
+    fontFamily: Typography.fontFamily.medium,
+    fontSize: Typography.fontSize.sm,
     color: Colors.text.secondary,
-    textAlign: 'center',
+    letterSpacing: 0.5,
   },
-  title: {
+  formContainer: {
+    backgroundColor: Colors.background.secondary,
+    padding: Spacing.xl,
+    borderRadius: BorderRadius.xl,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
+    elevation: 10,
+    shadowColor: Colors.shadow.default,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+  },
+  welcomeText: {
     fontFamily: Typography.fontFamily.bold,
-    fontSize: Typography.fontSize['2xl'],
+    fontSize: Typography.fontSize.xl,
     color: Colors.text.primary,
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing.xl,
+    textAlign: 'center',
   },
-  subtitle: {
-    fontFamily: Typography.fontFamily.regular,
-    fontSize: Typography.fontSize.base,
-    color: Colors.text.secondary,
-    marginBottom: Spacing.lg,
-  },
-  footer: {
+  errorBanner: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: Spacing.xl,
+    backgroundColor: 'rgba(215, 38, 56, 0.1)',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.lg,
+    gap: Spacing.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(215, 38, 56, 0.3)',
   },
-  footerText: {
-    fontFamily: Typography.fontFamily.regular,
+  errorText: {
+    flex: 1,
+    fontFamily: Typography.fontFamily.medium,
+    fontSize: Typography.fontSize.xs,
+    color: Colors.accent.red,
+  },
+  forgotPassword: {
+    alignSelf: 'flex-end',
+    marginBottom: Spacing.xl,
+    marginTop: -Spacing.sm,
+  },
+  forgotPasswordText: {
+    fontFamily: Typography.fontFamily.medium,
     fontSize: Typography.fontSize.sm,
     color: Colors.text.tertiary,
-    textAlign: 'center',
-    marginBottom: Spacing.xs,
+  },
+  loginBtn: {
+    marginBottom: Spacing.xl,
+  },
+  registerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  registerText: {
+    fontFamily: Typography.fontFamily.regular,
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.secondary,
+  },
+  registerLink: {
+    fontFamily: Typography.fontFamily.bold,
+    fontSize: Typography.fontSize.sm,
+    color: Colors.primaryLight,
   },
 });
-
-export default LoginScreen;

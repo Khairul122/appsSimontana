@@ -19,14 +19,18 @@ const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <View style={[styles.container, style]}>
-      {leftComponent && <View style={styles.leftContainer}>{leftComponent}</View>}
+      {leftComponent && (
+        <View style={styles.leftContainer}>{leftComponent}</View>
+      )}
 
       <View style={styles.textContainer}>
         <Text style={styles.title}>{title}</Text>
         {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
 
-      {rightComponent && <View style={styles.rightContainer}>{rightComponent}</View>}
+      {rightComponent && (
+        <View style={styles.rightContainer}>{rightComponent}</View>
+      )}
     </View>
   );
 };
@@ -35,7 +39,7 @@ const styles = StyleSheet.create({
   container: {
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.background.secondary,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border.light,
   },

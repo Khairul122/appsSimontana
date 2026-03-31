@@ -1,4 +1,5 @@
 import { apiClient } from './apiClient';
+import { unwrapApiData } from './apiClient';
 import { API_ROUTES } from '../constants';
 import {
   LoginRequest,
@@ -19,20 +20,19 @@ class AuthService {
     try {
       const response = await apiClient.post<{ data: AuthResponse }>(
         API_ROUTES.AUTH.LOGIN,
-        credentials
+        credentials,
       );
 
-      const authData = response.data;
+      const authData = unwrapApiData<AuthResponse>(response);
 
       // Validate response data before saving
       if (!authData || !authData.token || !authData.user) {
         throw new Error('Invalid response from server');
       }
 
-      // Save tokens and user data
+      // Save tokens and user data (JWT backend doesn't issue a separate refresh token in this implementation)
       await SafeStorage.multiSet([
         [STORAGE_KEYS.ACCESS_TOKEN, authData.token],
-        [STORAGE_KEYS.REFRESH_TOKEN, authData.token], // Using same token as refresh
         [STORAGE_KEYS.USER_DATA, JSON.stringify(authData.user)],
       ]);
 
@@ -55,10 +55,10 @@ class AuthService {
     try {
       const response = await apiClient.post<{ data: RegisterResponse }>(
         API_ROUTES.AUTH.REGISTER,
-        userData
+        userData,
       );
 
-      const registerData = response.data;
+      const registerData = unwrapApiData<RegisterResponse>(response);
 
       // Validate response data
       if (!registerData || !registerData.id || !registerData.username) {
@@ -89,8 +89,8 @@ class AuthService {
         message: string;
       }>(API_ROUTES.AUTH.LOGOUT);
 
-      // Return the response data
-      return response.data;
+      // Return the response directly since apiClient.post returns the Axios Response Data
+      return response;
     } catch (error) {
       // Continue with logout even if API call fails
       console.error('Logout API call failed:', error);
@@ -103,7 +103,6 @@ class AuthService {
       // Always clear local storage
       await SafeStorage.multiRemove([
         STORAGE_KEYS.ACCESS_TOKEN,
-        STORAGE_KEYS.REFRESH_TOKEN,
         STORAGE_KEYS.USER_DATA,
       ]);
     }
@@ -115,27 +114,50 @@ class AuthService {
   async getCurrentUser(): Promise<User> {
     try {
       const response = await apiClient.get<{ data: User }>(API_ROUTES.AUTH.ME);
+      const userData = unwrapApiData<User>(response);
 
       // Update cached user data
-      await SafeStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(response.data));
+      await SafeStorage.setItem(
+        STORAGE_KEYS.USER_DATA,
+        JSON.stringify(userData),
+      );
 
-      return response.data;
+      return userData;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async refreshToken(): Promise<RefreshTokenResponse> {
+    try {
+      // API expects the access token to be in the Authorization header.
+      // We don't need to pass `{ refresh_token }` payload
+      const response = await apiClient.post<{ data: RefreshTokenResponse }>(
+        API_ROUTES.AUTH.REFRESH,
+      );
+
+      const tokenData = unwrapApiData<RefreshTokenResponse>(response);
+
+      if (tokenData && tokenData.token) {
+        await SafeStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, tokenData.token);
+      }
+
+      return tokenData;
     } catch (error) {
       throw error;
     }
   }
 
   /**
-   * Refresh token
+   * Check token validity
    */
-  async refreshToken(refreshToken: string): Promise<RefreshTokenResponse> {
+  async checkToken(): Promise<{ success: boolean; data?: any }> {
     try {
-      const response = await apiClient.post<{ data: RefreshTokenResponse }>(
-        API_ROUTES.AUTH.REFRESH,
-        { refresh_token: refreshToken }
+      // Just hits an endpoint to verify if token is valid
+      const response = await apiClient.get<{ success: boolean; data: any }>(
+        API_ROUTES.AUTH.CHECK_TOKEN,
       );
-
-      return response.data;
+      return response;
     } catch (error) {
       throw error;
     }
@@ -146,8 +168,10 @@ class AuthService {
    */
   async getRoles(): Promise<string[]> {
     try {
-      const response = await apiClient.get<{ data: string[] }>(API_ROUTES.AUTH.ROLES);
-      return response.data;
+      const response = await apiClient.get<{ data: string[] }>(
+        API_ROUTES.AUTH.ROLES,
+      );
+      return unwrapApiData<string[]>(response);
     } catch (error) {
       throw error;
     }
@@ -160,7 +184,7 @@ class AuthService {
     try {
       const token = await SafeStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
       return !!token;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -172,7 +196,7 @@ class AuthService {
     try {
       const userData = await SafeStorage.getItem(STORAGE_KEYS.USER_DATA);
       return userData ? JSON.parse(userData) : null;
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -183,7 +207,7 @@ class AuthService {
   async getAccessToken(): Promise<string | null> {
     try {
       return await SafeStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
-    } catch (error) {
+    } catch {
       return null;
     }
   }

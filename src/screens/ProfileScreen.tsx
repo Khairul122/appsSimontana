@@ -11,41 +11,46 @@ import { Card, Button, Badge } from '../components/common';
 import { Colors, Typography, Spacing, BorderRadius } from '../theme';
 import { AppAlert } from '../utils';
 
+interface MenuItemProps {
+  icon: string;
+  label: string;
+  value?: string;
+  onPress?: () => void;
+}
+
+const MenuItem: React.FC<MenuItemProps> = ({ icon, label, value, onPress }) => (
+  <TouchableOpacity
+    style={styles.menuItem}
+    onPress={onPress}
+    activeOpacity={0.7}
+  >
+    <View style={styles.menuLeft}>
+      <Text style={styles.menuIcon}>{icon}</Text>
+      <Text style={styles.menuLabel}>{label}</Text>
+    </View>
+    <View style={styles.menuRight}>
+      {value && <Text style={styles.menuValue}>{value}</Text>}
+      <Text style={styles.menuArrow}>›</Text>
+    </View>
+  </TouchableOpacity>
+);
+
 const ProfileScreen: React.FC = () => {
   const { user, logout } = useAuth();
 
   const handleLogout = () => {
-    AppAlert.logoutConfirm(
-      async () => {
-        try {
-          await logout();
-          AppAlert.success(
-            'Sesi Berakhir',
-            'Anda telah berhasil keluar dari sistem.'
-          );
-        } catch (error) {
-          AppAlert.error('Keluar Gagal', error);
-        }
+    AppAlert.logoutConfirm(async () => {
+      try {
+        await logout();
+        AppAlert.success(
+          'Sesi Berakhir',
+          'Anda telah berhasil keluar dari sistem.',
+        );
+      } catch (error) {
+        AppAlert.error('Keluar Gagal', error);
       }
-    );
+    });
   };
-
-  const MenuItem = ({ icon, label, value, onPress }: any) => (
-    <TouchableOpacity
-      style={styles.menuItem}
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      <View style={styles.menuLeft}>
-        <Text style={styles.menuIcon}>{icon}</Text>
-        <Text style={styles.menuLabel}>{label}</Text>
-      </View>
-      <View style={styles.menuRight}>
-        {value && <Text style={styles.menuValue}>{value}</Text>}
-        <Text style={styles.menuArrow}>›</Text>
-      </View>
-    </TouchableOpacity>
-  );
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -73,16 +78,8 @@ const ProfileScreen: React.FC = () => {
       {/* Personal Information */}
       <Text style={styles.sectionTitle}>Informasi Pribadi</Text>
       <Card elevation="small" padding="medium">
-        <MenuItem
-          icon="👤"
-          label="Nama Lengkap"
-          value={user?.nama || '-'}
-        />
-        <MenuItem
-          icon="📧"
-          label="Email"
-          value={user?.email || '-'}
-        />
+        <MenuItem icon="👤" label="Nama Lengkap" value={user?.nama || '-'} />
+        <MenuItem icon="📧" label="Email" value={user?.email || '-'} />
         <MenuItem
           icon="📱"
           label="Nomor Telepon"
@@ -101,43 +98,69 @@ const ProfileScreen: React.FC = () => {
         <MenuItem
           icon="🔒"
           label="Ubah Password"
-          onPress={() => AppAlert.info('Informasi Fitur', 'Fitur pengubahan kata sandi sedang dalam tahap pengembangan.')}
+          onPress={() =>
+            AppAlert.info(
+              'Informasi Fitur',
+              'Fitur pengubahan kata sandi sedang dalam tahap pengembangan.',
+            )
+          }
         />
         <MenuItem
           icon="✏️"
           label="Edit Profil"
-          onPress={() => AppAlert.info('Informasi Fitur', 'Fitur penyuntingan profil sedang dalam tahap pengembangan.')}
+          onPress={() =>
+            AppAlert.info(
+              'Informasi Fitur',
+              'Fitur penyuntingan profil sedang dalam tahap pengembangan.',
+            )
+          }
         />
         <MenuItem
           icon="🌐"
           label="Bahasa"
           value="Indonesia"
-          onPress={() => AppAlert.info('Informasi Fitur', 'Fitur multi-bahasa sedang dalam tahap pengembangan.')}
+          onPress={() =>
+            AppAlert.info(
+              'Informasi Fitur',
+              'Fitur multi-bahasa sedang dalam tahap pengembangan.',
+            )
+          }
         />
       </Card>
 
       {/* App Information */}
       <Text style={styles.sectionTitle}>Informasi Aplikasi</Text>
       <Card elevation="small" padding="medium">
-        <MenuItem
-          icon="ℹ️"
-          label="Versi Aplikasi"
-          value="2.0.0"
-        />
+        <MenuItem icon="ℹ️" label="Versi Aplikasi" value="2.0.0" />
         <MenuItem
           icon="📄"
           label="Kebijakan Privasi"
-          onPress={() => AppAlert.info('Informasi', 'Halaman kebijakan privasi sedang dalam tahap pengembangan.')}
+          onPress={() =>
+            AppAlert.info(
+              'Informasi',
+              'Halaman kebijakan privasi sedang dalam tahap pengembangan.',
+            )
+          }
         />
         <MenuItem
           icon="📜"
           label="Syarat & Ketentuan"
-          onPress={() => AppAlert.info('Informasi', 'Halaman syarat dan ketentuan sedang dalam tahap pengembangan.')}
+          onPress={() =>
+            AppAlert.info(
+              'Informasi',
+              'Halaman syarat dan ketentuan sedang dalam tahap pengembangan.',
+            )
+          }
         />
         <MenuItem
           icon="💬"
           label="Hubungi Kami"
-          onPress={() => AppAlert.info('Informasi', 'Halaman layanan kontak sedang dalam tahap pengembangan.')}
+          onPress={() =>
+            AppAlert.info(
+              'Informasi',
+              'Halaman layanan kontak sedang dalam tahap pengembangan.',
+            )
+          }
         />
       </Card>
 
@@ -187,7 +210,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: Typography.fontFamily.bold,
     fontSize: Typography.fontSize['4xl'],
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   profileInfo: {
     alignItems: 'center',

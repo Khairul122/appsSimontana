@@ -1,9 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { useAuth } from '../context/AuthContext';
-import { Colors, Spacing } from '../theme';
+import { Colors, Spacing, Typography, Layout } from '../theme';
+import { SplashScreen } from '../components/common/SplashScreen';
+import AppDialog from '../components/common/AppDialog';
+
+// Types
+import {
+  AuthStackParamList,
+  MainTabParamList,
+  RootStackParamList,
+} from '../types/navigation';
 
 // Auth Screens
 import LoginScreen from '../screens/auth/LoginScreen';
@@ -16,38 +27,32 @@ import LaporanFormScreen from '../screens/laporan/LaporanFormScreen';
 import LaporanDetailScreen from '../screens/laporan/LaporanDetailScreen';
 import GempaScreen from '../screens/bmkg/GempaScreen';
 import CuacaScreen from '../screens/bmkg/CuacaScreen';
-import ProfileScreen from '../screens/ProfileScreen';
-
-// Types
-type RootStackParamList = {
-  Auth: undefined;
-  Main: undefined;
-  LaporanForm: undefined;
-  LaporanDetail: { id: number };
-};
-
-type AuthStackParamList = {
-  Login: undefined;
-  Register: undefined;
-};
-
-type MainTabParamList = {
-  Home: undefined;
-  Laporan: undefined;
-  Gempa: undefined;
-  Cuaca: undefined;
-  Profile: undefined;
-};
-
-type LaporanStackParamList = {
-  LaporanList: undefined;
-  LaporanForm: undefined;
-  LaporanDetail: { id: number };
-};
+import PeringatanDiniScreen from '../screens/bmkg/PeringatanDiniScreen';
+import ProfileScreen from '../screens/profile/ProfileScreen'; // from Phase 5
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
+
+const HomeTabIcon = ({ color, size }: { color: string; size: number }) => (
+  <Icon name="home" size={size} color={color} />
+);
+
+const LaporanTabIcon = ({ color, size }: { color: string; size: number }) => (
+  <Icon name="document-text" size={size} color={color} />
+);
+
+const GempaTabIcon = ({ color, size }: { color: string; size: number }) => (
+  <Icon name="pulse" size={size} color={color} />
+);
+
+const CuacaTabIcon = ({ color, size }: { color: string; size: number }) => (
+  <Icon name="partly-sunny" size={size} color={color} />
+);
+
+const ProfileTabIcon = ({ color, size }: { color: string; size: number }) => (
+  <Icon name="person" size={size} color={color} />
+);
 
 // Auth Stack Navigator
 const AuthNavigator = () => {
@@ -73,15 +78,20 @@ const MainTabNavigator = () => {
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.text.tertiary,
         tabBarStyle: {
-          paddingBottom: Spacing.sm,
-          paddingTop: Spacing.sm,
-          height: 60,
-          borderTopWidth: 1,
+          backgroundColor: Colors.background.secondary,
           borderTopColor: Colors.border.light,
+          height: Layout.tabBarHeight,
+          paddingBottom: Spacing.sm,
+          paddingTop: Spacing.xs,
+          elevation: 10,
+          shadowColor: Colors.shadow.default,
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
+          fontFamily: Typography.fontFamily.medium,
+          fontSize: Typography.fontSize.xs,
         },
       }}
     >
@@ -90,9 +100,7 @@ const MainTabNavigator = () => {
         component={HomeScreen}
         options={{
           tabBarLabel: 'Beranda',
-          // tabBarIcon: ({ color, size }) => (
-          //   <Icon name="home" size={size} color={color} />
-          // ),
+          tabBarIcon: HomeTabIcon,
         }}
       />
       <Tab.Screen
@@ -100,9 +108,7 @@ const MainTabNavigator = () => {
         component={LaporanListScreen}
         options={{
           tabBarLabel: 'Laporan',
-          // tabBarIcon: ({ color, size }) => (
-          //   <Icon name="document-text" size={size} color={color} />
-          // ),
+          tabBarIcon: LaporanTabIcon,
         }}
       />
       <Tab.Screen
@@ -110,9 +116,7 @@ const MainTabNavigator = () => {
         component={GempaScreen}
         options={{
           tabBarLabel: 'Gempa',
-          // tabBarIcon: ({ color, size }) => (
-          //   <Icon name="earthquake" size={size} color={color} />
-          // ),
+          tabBarIcon: GempaTabIcon,
         }}
       />
       <Tab.Screen
@@ -120,9 +124,7 @@ const MainTabNavigator = () => {
         component={CuacaScreen}
         options={{
           tabBarLabel: 'Cuaca',
-          // tabBarIcon: ({ color, size }) => (
-          //   <Icon name="cloud" size={size} color={color} />
-          // ),
+          tabBarIcon: CuacaTabIcon,
         }}
       />
       <Tab.Screen
@@ -130,9 +132,7 @@ const MainTabNavigator = () => {
         component={ProfileScreen}
         options={{
           tabBarLabel: 'Profil',
-          // tabBarIcon: ({ color, size }) => (
-          //   <Icon name="person" size={size} color={color} />
-          // ),
+          tabBarIcon: ProfileTabIcon,
         }}
       />
     </Tab.Navigator>
@@ -141,49 +141,79 @@ const MainTabNavigator = () => {
 
 // Root Navigator
 const RootNavigator: React.FC = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, justLoggedIn, clearJustLoggedIn } =
+    useAuth();
+  const [showSplash, setShowSplash] = useState(true);
 
-  if (isLoading) {
-    // You can show a splash screen here
-    return null;
+  if (isLoading || showSplash) {
+    return <SplashScreen onFinish={() => setShowSplash(false)} />;
   }
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        screenOptions={{
-          headerShown: false,
-          animation: 'slide_from_right',
-        }}
-      >
-        {!isAuthenticated ? (
-          <Stack.Screen name="Auth" component={AuthNavigator} />
-        ) : (
-          <>
-            <Stack.Screen name="Main" component={MainTabNavigator} />
-            <Stack.Screen
-              name="LaporanForm"
-              component={LaporanFormScreen}
-              options={{
-                presentation: 'card',
-                headerShown: true,
-                title: 'Buat Laporan',
-              }}
-            />
-            <Stack.Screen
-              name="LaporanDetail"
-              component={LaporanDetailScreen}
-              options={{
-                presentation: 'card',
-                headerShown: true,
-                title: 'Detail Laporan',
-              }}
-            />
-          </>
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <View style={styles.container}>
+      <NavigationContainer>
+        <Stack.Navigator
+          screenOptions={{
+            headerShown: false,
+            animation: 'fade',
+            headerStyle: { backgroundColor: Colors.background.primary },
+            headerTintColor: Colors.text.primary,
+            headerTitleStyle: { fontFamily: Typography.fontFamily.semibold },
+          }}
+        >
+          {!isAuthenticated ? (
+            <Stack.Screen name="Auth" component={AuthNavigator} />
+          ) : (
+            <>
+              <Stack.Screen name="Main" component={MainTabNavigator} />
+              <Stack.Screen
+                name="LaporanForm"
+                component={LaporanFormScreen}
+                options={{
+                  presentation: 'card',
+                  headerShown: true,
+                  title: 'Buat Laporan',
+                }}
+              />
+              <Stack.Screen
+                name="LaporanDetail"
+                component={LaporanDetailScreen}
+                options={{
+                  presentation: 'card',
+                  headerShown: true,
+                  title: 'Detail Laporan',
+                }}
+              />
+              <Stack.Screen
+                name="PeringatanDini"
+                component={PeringatanDiniScreen}
+                options={{
+                  presentation: 'card',
+                  headerShown: true,
+                  title: 'Peringatan Dini Cuaca',
+                }}
+              />
+            </>
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+
+      <AppDialog
+        visible={justLoggedIn}
+        title="Login Berhasil"
+        message="Selamat datang kembali di SIMONTANA."
+        variant="success"
+        onCancel={clearJustLoggedIn}
+        onConfirm={clearJustLoggedIn}
+      />
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+});
 
 export default RootNavigator;

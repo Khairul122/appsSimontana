@@ -57,39 +57,84 @@ export interface User {
 // ==================== LAPORAN TYPES ====================
 export interface Laporan {
   id: number;
-  judul: string;
+  judul_laporan: string;
   deskripsi: string;
-  kategori_bencana_id: number;
+  id_kategori_bencana: number;
   kategori_bencana?: KategoriBencana;
-  id_warga: number;
-  warga?: User;
+  id_pelapor: number;
+  pelapor?: User;
+  id_desa?: number;
+  desa?: Desa;
+  tingkat_keparahan?: string;
+  alamat?: string;
+  alamat_lengkap?: string;
+  administrative_area?: string;
+  is_prioritas?: boolean;
+  view_count?: number;
+  jumlah_korban?: number;
+  jumlah_rumah_rusak?: number;
   latitude?: number;
   longitude?: number;
   foto?: string;
-  status: 'Menunggu' | 'Diproses' | 'Tindak Lanjut' | 'Selesai' | 'Ditolak';
+  foto_bukti_1?: string;
+  foto_bukti_2?: string;
+  foto_bukti_3?: string;
+  video_bukti?: string;
+  foto_bukti_1_url?: string;
+  foto_bukti_2_url?: string;
+  foto_bukti_3_url?: string;
+  video_bukti_url?: string;
+  status:
+    | 'Draft'
+    | 'Menunggu Verifikasi'
+    | 'Menunggu'
+    | 'Diproses'
+    | 'Tindak Lanjut'
+    | 'Selesai'
+    | 'Ditolak';
   is_verified: boolean;
+  id_verifikator?: number;
+  id_penanggung_jawab?: number;
+  waktu_verifikasi?: string;
+  waktu_selesai?: string;
+  catatan_verifikasi?: string;
+  waktu_laporan?: string;
   verified_by?: number;
   verified_at?: string;
+  monitoring?: Monitoring[];
+  tindak_lanjut?: TindakLanjut[];
   created_at: string;
   updated_at: string;
 }
 
 export interface CreateLaporanRequest {
-  judul: string;
+  judul_laporan: string;
   deskripsi: string;
-  kategori_bencana_id: number;
+  id_kategori_bencana: number;
+  id_desa: number;
+  tingkat_keparahan?: string;
+  alamat?: string;
+  alamat_lengkap?: string;
+  is_prioritas?: boolean;
+  jumlah_korban?: number;
+  jumlah_rumah_rusak?: number;
   latitude?: number;
   longitude?: number;
-  foto?: string;
+  status?: 'Draft' | 'Menunggu Verifikasi';
 }
 
-export interface LaporanStatistics {
-  total_laporan: number;
-  menunggu: number;
-  diproses: number;
-  ditindaklanjuti: number;
-  selesai: number;
-  ditolak: number;
+export interface MediaFileInput {
+  uri: string;
+  type: string;
+  fileName: string;
+  sizeBytes?: number;
+}
+
+export interface LaporanAttachmentPayload {
+  foto_bukti_1?: MediaFileInput;
+  foto_bukti_2?: MediaFileInput;
+  foto_bukti_3?: MediaFileInput;
+  video_bukti?: MediaFileInput;
 }
 
 export interface RiwayatLaporan {
@@ -100,6 +145,10 @@ export interface RiwayatLaporan {
   catatan?: string;
   created_by?: number;
   created_at: string;
+  tindaklanjut_id?: number;
+  id_petugas?: number;
+  keterangan?: string;
+  waktu_tindakan?: string;
 }
 
 // ==================== KATEGORI BENCANA TYPES ====================
@@ -128,21 +177,6 @@ export interface Gempa {
   Shakemap?: string;
 }
 
-export interface PrakiraanCuaca {
-  wilayah_id: number;
-  nama_wilayah: string;
-  cuaca: Array<{
-    tanggal: string;
-    waktu: string;
-    suhu_min: number;
-    suhu_max: number;
-    kelembaban_min: number;
-    kelembaban_max: number;
-    cuaca: string;
-    icon: string;
-  }>;
-}
-
 export interface TsunamiWarning {
   info: string[];
 
@@ -158,6 +192,54 @@ export interface TsunamiWarning {
       status: string;
     }>;
   }>;
+}
+
+export interface CuacaEntry {
+  datetime: string;
+  local_datetime: string;
+  t: number;
+  hu: number;
+  tp?: number;
+  weather_desc: string;
+  weather_desc_en: string;
+  ws: number;
+  wd: string;
+  tcc: number;
+  vs_text: string;
+  image?: string;
+}
+
+export interface CuacaResponse {
+  lokasi: {
+    adm1?: string;
+    adm2?: string;
+    adm3?: string;
+    adm4?: string;
+    provinsi: string;
+    kotkab: string;
+    kecamatan: string;
+    desa: string;
+    lat: number;
+    lon: number;
+    timezone: string;
+    type?: string;
+  };
+  cuaca: CuacaEntry[][];
+}
+
+export interface PeringatanDiniAlert {
+  title: string;
+  link: string;
+  description: string;
+  author: string;
+  pubDate: string;
+  lastBuildDate: string;
+}
+
+export interface PeringatanDiniResponse {
+  alerts: PeringatanDiniAlert[];
+  updated_at: string;
+  request_id?: string;
 }
 
 export interface BMKGCacheStatus {
@@ -179,11 +261,16 @@ export interface Monitoring {
 
 export interface TindakLanjut {
   id: number;
+  id_tindaklanjut?: number;
   laporan_id: number;
   laporan?: Laporan;
   deskripsi: string;
   status: string;
   created_by: number;
+  id_petugas?: number;
+  tanggal_tanggapan?: string;
+  petugas?: User;
+  riwayat_tindakans?: RiwayatTindakan[];
   created_at: string;
   updated_at: string;
 }
@@ -192,8 +279,46 @@ export interface RiwayatTindakan {
   id: number;
   monitoring_id?: number;
   tindak_lanjut_id?: number;
+  tindaklanjut_id?: number;
   deskripsi: string;
+  id_petugas?: number;
+  keterangan?: string;
+  waktu_tindakan?: string;
+  petugas?: User;
+  tindak_lanjut?: {
+    id_tindaklanjut?: number;
+    laporan_id?: number;
+    id_petugas?: number;
+    tanggal_tanggapan?: string;
+    status?: string;
+    created_at?: string;
+    updated_at?: string;
+    laporan?: {
+      id?: number;
+      id_pelapor?: number;
+      judul_laporan?: string;
+      status?: string;
+    };
+  };
   created_at: string;
+}
+
+export interface WargaLaporanDetailLengkap {
+  detail_laporan: Laporan;
+  tindak_lanjut: Array<{
+    id_tindaklanjut: number;
+    laporan_id: number;
+    id_petugas: number;
+    tanggal_tanggapan: string;
+    status: string;
+  }>;
+  riwayat_tindakan: Array<{
+    id: number;
+    tindaklanjut_id: number;
+    id_petugas: number;
+    keterangan: string;
+    waktu_tindakan: string;
+  }>;
 }
 
 // ==================== WILAYAH TYPES ====================
@@ -218,6 +343,8 @@ export interface Desa {
   id: number;
   kecamatan_id: number;
   nama: string;
+  kode_wilayah?: string;
+  kode_adm4?: string;
 }
 
 export interface WilayahDetail {
@@ -236,21 +363,45 @@ export interface WilayahHierarchy {
 
 // ==================== API RESPONSE TYPES ====================
 export interface ApiResponse<T> {
-  data: T;
-  message?: string;
   success?: boolean;
+  message?: string;
+  code?: string;
+  data: T;
+  meta?: {
+    pagination?: {
+      current_page: number;
+      last_page: number;
+      per_page: number;
+      total: number;
+      from: number;
+      to: number;
+    };
+  };
+  errors?: Record<string, string[]>;
+  details?: Record<string, string[]>;
+  request_id?: string;
 }
 
 export interface PaginatedResponse<T> {
+  success?: boolean;
+  message?: string;
   data: T[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
+  meta: {
+    pagination: {
+      current_page: number;
+      last_page: number;
+      per_page: number;
+      total: number;
+      from: number;
+      to: number;
+    };
+  };
+  request_id?: string;
 }
 
 export interface ApiError {
   message: string;
   errors?: Record<string, string[]>;
   status?: number;
+  code?: string;
 }

@@ -1,28 +1,20 @@
 import { apiClient } from './apiClient';
+import { unwrapApiData } from './apiClient';
 import { API_ROUTES } from '../constants';
 import { KategoriBencana } from '../types';
 
 class KategoriBencanaService {
   /**
    * Get all kategori bencana
-   * NOTE: This is a public endpoint (no authentication required)
    */
   async getKategoriBencana(): Promise<KategoriBencana[]> {
     try {
-      const response = await apiClient.get<{ data: KategoriBencana[] } | KategoriBencana[]>(
-        API_ROUTES.KATEGORI_BENCANA.LIST,
-        undefined,
-        { skipAuth: true }  // Public endpoint
-      );
+      const response = await apiClient.get<
+        { data: KategoriBencana[] } | KategoriBencana[]
+      >(API_ROUTES.KATEGORI_BENCANA.LIST, { per_page: 50 });
 
-      // Handle different response formats
-      if (Array.isArray(response)) {
-        return response; // Response is directly an array
-      } else if (response.data && Array.isArray(response.data)) {
-        return response.data; // Response has data property
-      } else {
-        return []; // Return empty array if no data
-      }
+      const payload = unwrapApiData<KategoriBencana[]>(response);
+      return Array.isArray(payload) ? payload : [];
     } catch (error) {
       throw error;
     }
@@ -30,24 +22,19 @@ class KategoriBencanaService {
 
   /**
    * Get kategori bencana detail
-   * NOTE: This is a public endpoint (no authentication required)
    */
   async getKategoriBencanaDetail(id: number): Promise<KategoriBencana> {
     try {
-      const response = await apiClient.get<{ data: KategoriBencana } | KategoriBencana>(
-        API_ROUTES.KATEGORI_BENCANA.DETAIL(id),
-        undefined,
-        { skipAuth: true }  // Public endpoint
-      );
+      const response = await apiClient.get<
+        { data: KategoriBencana } | KategoriBencana
+      >(API_ROUTES.KATEGORI_BENCANA.DETAIL(id));
 
-      // Handle different response formats
-      if (response && !Array.isArray(response) && typeof response === 'object' && 'id' in response) {
-        return response as KategoriBencana; // Response is directly the object
-      } else if (response.data && typeof response.data === 'object' && 'id' in response.data) {
-        return response.data as KategoriBencana; // Response has data property
-      } else {
+      const payload = unwrapApiData<KategoriBencana>(response);
+      if (!payload || typeof payload !== 'object' || !('id' in payload)) {
         throw new Error('Invalid category response');
       }
+
+      return payload;
     } catch (error) {
       throw error;
     }

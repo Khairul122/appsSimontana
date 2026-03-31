@@ -1,213 +1,396 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, RefreshControl } from 'react-native';
-import { Card, Badge, Loading, EmptyState, Button } from '../../components/common';
-import { Colors, Typography, Spacing } from '../../theme';
-import { useQuery } from '@tanstack/react-query';
-import { laporanService } from '../../api';
-import { Laporan } from '../../types';
-import { formatDate, getStatusColor, getStatusBackgroundColor } from '../../utils';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  RefreshControl,
+  ScrollView,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { Colors, Typography, Spacing, Layout, BorderRadius } from '../../theme';
+import { useLaporans } from '../../hooks/useLaporan';
 import { useAuth } from '../../context/AuthContext';
+import { SkeletonLoader } from '../../components/common/SkeletonLoader';
+import EmptyState from '../../components/common/EmptyState';
+import Badge from '../../components/common/Badge';
+import { Laporan } from '../../types';
+import { format, isValid, parseISO } from 'date-fns';
+import { id } from 'date-fns/locale';
 
-const LaporanListScreen: React.FC = () => {
-  const navigation = useNavigation();
+const STATUS_FILTERS = [
+  'Draft',
+  'Menunggu Verifikasi',
+  'Diverifikasi',
+  'Diproses',
+  'Selesai',
+  'Ditolak',
+];
+
+export default function LaporanListScreen() {
+  const navigation = useNavigation<any>();
   const { user } = useAuth();
+  const [activeFilter, setActiveFilter] = useState('Draft');
 
-  const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: ['laporans', user?.id],
-    queryFn: () => laporanService.getLaporans(1, 20, user?.id),
-    enabled: !!user, // Only fetch when user is available
+  const statusParam = activeFilter;
+  const { data, isLoading, isError, refetch, isRefetching } = useLaporans({
+    status: statusParam,
+    userId: user?.id,
   });
 
-  const renderLaporanItem = ({ item }: { item: Laporan }) => (
-    <Card
-      elevation="small"
-      padding="medium"
-      onPress={() => navigation.navigate('LaporanDetail' as never, { id: item.id } as never)}
-    >
-      <View style={styles.laporanHeader}>
-        <Text style={styles.laporanTitle} numberOfLines={1}>
-          {item.judul}
-        </Text>
-        <Badge
-          text={item.status}
-          variant={item.status === 'Selesai' ? 'success' : item.status === 'Diproses' ? 'info' : 'warning'}
-          size="small"
-        />
-      </View>
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'Menunggu':
+        return Colors.accent.amber;
+      case 'Menunggu Verifikasi':
+        return Colors.accent.amber;
+      case 'Draft':
+        return Colors.status.draft;
+      case 'Diproses':
+        return Colors.status.info;
+      case 'Selesai':
+        return Colors.status.success;
+      case 'Ditolak':
+        return Colors.status.error;
+      case 'Tindak Lanjut':
+        return Colors.primaryLight;
+      default:
+        return Colors.text.tertiary;
+    }
+  };
 
-      <Text style={styles.laporanDescription} numberOfLines={2}>
-        {item.deskripsi}
-      </Text>
+  const getKeparahanBadgeVariant = (keparahan?: string) => {
+    switch (keparahan?.toLowerCase()) {
+      case 'kritis':
+        return 'kritis';
+      case 'tinggi':
+        return 'tinggi';
+      case 'sedang':
+        return 'sedang';
+      case 'rendah':
+        return 'rendah';
+      default:
+        return 'info';
+    }
+  };
 
-      <View style={styles.laporanFooter}>
-        <View style={styles.laporanMeta}>
-          <Text style={styles.metaIcon}>📅</Text>
-          <Text style={styles.metaText}>{formatDate(item.created_at)}</Text>
-        </View>
+  const getLaporanDateLabel = (item: Laporan): string => {
+    const source = item as unknown as Record<string, unknown>;
+    const candidates = [
+      source.waktu_laporan,
+      source.waktuLaporan,
+      source.created_at,
+      source.createdAt,
+      source.updated_at,
+      source.updatedAt,
+      source.tanggal,
+      source.waktu_kejadian,
+    ];
 
-        {item.kategori_bencana && (
-          <View style={styles.laporanMeta}>
-            <Text style={styles.metaIcon}>🏷️</Text>
-            <Text style={styles.metaText}>{item.kategori_bencana.nama}</Text>
+    const rawDate = candidates.find(
+      value => typeof value === 'string' && value.trim().length > 0,
+    ) as string | undefined;
+
+    if (!rawDate) {
+      return '-';
+    }
+
+    const normalizedDate = rawDate.includes(' ')
+      ? rawDate.replace(' ', 'T')
+      : rawDate;
+    const dateObj = parseISO(normalizedDate);
+
+    if (isValid(dateObj)) {
+      return format(dateObj, 'dd MMM yyyy', { locale: id });
+    }
+
+    const fallbackDate = new Date(rawDate);
+    return isValid(fallbackDate)
+      ? format(fallbackDate, 'dd MMM yyyy', { locale: id })
+      : '-';
+  };
+
+  const renderFilterChips = () => (
+    <View style={styles.filterContainer}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.filterScroll}
+      >
+        {STATUS_FILTERS.map(filter => (
+          <TouchableOpacity
+            key={filter}
+            style={[
+              styles.filterChip,
+              activeFilter === filter && styles.filterChipActive,
+            ]}
+            onPress={() => setActiveFilter(filter)}
+            activeOpacity={0.7}
+          >
+            <Text
+              style={[
+                styles.filterText,
+                activeFilter === filter && styles.filterTextActive,
+              ]}
+            >
+              {filter}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  );
+
+  const renderLaporanCard = ({ item }: { item: Laporan }) => {
+    const statusColor = getStatusColor(item.status);
+    const formattedDate = getLaporanDateLabel(item);
+    const lokasi =
+      item.administrative_area || item.alamat_lengkap || item.alamat || '-';
+
+    return (
+      <TouchableOpacity
+        style={[styles.card, { borderLeftColor: statusColor }]}
+        activeOpacity={0.7}
+        onPress={() => navigation.navigate('LaporanDetail', { id: item.id })}
+      >
+        <View style={styles.cardHeader}>
+          <Text style={styles.kategoriText}>
+            {item.kategori_bencana?.nama || 'Bencana'}
+          </Text>
+          <View
+            style={[
+              styles.statusBadge,
+              { backgroundColor: statusColor + '20' },
+            ]}
+          >
+            <Text style={[styles.statusText, { color: statusColor }]}>
+              {item.status}
+            </Text>
           </View>
-        )}
-      </View>
-
-      {item.is_verified && (
-        <View style={styles.verifiedBadge}>
-          <Text style={styles.verifiedIcon}>✅</Text>
-          <Text style={styles.verifiedText}>Terverifikasi</Text>
         </View>
-      )}
-    </Card>
-  );
 
-  const renderEmptyState = () => (
-    <EmptyState
-      title="Belum Ada Laporan"
-      message="Anda belum membuat laporan bencana. Mulai laporkan bencana yang terjadi di sekitar Anda."
-      actionLabel="Buat Laporan"
-      onAction={() => navigation.navigate('LaporanForm' as never)}
-    />
-  );
+        <Text style={styles.titleText} numberOfLines={2}>
+          {item.judul_laporan}
+        </Text>
+
+        <View style={styles.footerItem}>
+          <Icon
+            name="location-outline"
+            size={14}
+            color={Colors.text.tertiary}
+          />
+          <Text style={styles.footerText} numberOfLines={1}>
+            {lokasi}
+          </Text>
+        </View>
+
+        <View style={styles.cardFooter}>
+          <View style={styles.footerItem}>
+            <Icon name="time-outline" size={14} color={Colors.text.tertiary} />
+            <Text style={styles.footerText}>{formattedDate}</Text>
+          </View>
+
+          {item.tingkat_keparahan && (
+            <Badge
+              variant={getKeparahanBadgeVariant(item.tingkat_keparahan)}
+              text={item.tingkat_keparahan.toUpperCase()}
+            />
+          )}
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Laporan Saya</Text>
-        <Text style={styles.headerSubtitle}>Kelola laporan bencana Anda</Text>
+        <Text style={styles.headerTitle}>Laporan Bencana</Text>
+        <Text style={styles.headerSubtitle}>
+          Pantau status laporan terkini di wilayah Anda
+        </Text>
       </View>
 
+      {renderFilterChips()}
+
       {isLoading ? (
-        <Loading text="Memuat laporan..." />
-      ) : data?.data && data.data.length > 0 ? (
+        <View style={styles.listContainer}>
+          <SkeletonLoader height={140} style={{ marginBottom: Spacing.md }} />
+          <SkeletonLoader height={140} style={{ marginBottom: Spacing.md }} />
+          <SkeletonLoader height={140} />
+        </View>
+      ) : isError ? (
+        <EmptyState
+          icon="warning-outline"
+          title="Gagal Memuat"
+          message="Terjadi kesalahan saat mengambil daftar laporan."
+        />
+      ) : (
         <FlatList
-          data={data.data}
-          renderItem={renderLaporanItem}
-          keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={styles.listContent}
+          data={data?.data || []}
+          keyExtractor={item => item.id.toString()}
+          renderItem={renderLaporanCard}
+          contentContainerStyle={styles.listContainer}
+          showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={refetch}
-              colors={[Colors.primary]}
+              colors={[Colors.accent.red]}
+              tintColor={Colors.accent.red}
             />
           }
-          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <EmptyState
+              icon="document-text-outline"
+              title="Tidak Ada Laporan"
+              message={`Belum ada laporan bencana dengan status '${activeFilter}'.`}
+            />
+          }
         />
-      ) : (
-        renderEmptyState()
       )}
 
       {/* Floating Action Button */}
-      <View style={styles.fabContainer}>
-        <Button
-          title="+ Buat Laporan"
-          onPress={() => navigation.navigate('LaporanForm' as never)}
-          size="large"
-          style={styles.fab}
-        />
-      </View>
+      <TouchableOpacity
+        style={styles.fab}
+        activeOpacity={0.8}
+        onPress={() => navigation.navigate('LaporanForm')}
+      >
+        <Icon name="add" size={32} color={Colors.text.primary} />
+      </TouchableOpacity>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background.secondary,
+    backgroundColor: Colors.background.primary,
   },
   header: {
-    padding: Spacing.lg,
-    backgroundColor: Colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border.light,
+    paddingTop: Spacing.xl,
+    paddingHorizontal: Layout.screenPadding.horizontal,
+    backgroundColor: Colors.background.secondary,
+    paddingBottom: Spacing.md,
   },
   headerTitle: {
     fontFamily: Typography.fontFamily.bold,
     fontSize: Typography.fontSize.xl,
     color: Colors.text.primary,
+    marginBottom: 4,
   },
   headerSubtitle: {
     fontFamily: Typography.fontFamily.regular,
     fontSize: Typography.fontSize.sm,
     color: Colors.text.secondary,
-    marginTop: Spacing.xs,
   },
-  listContent: {
+  filterContainer: {
+    backgroundColor: Colors.background.secondary,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border.light,
+    paddingBottom: Spacing.md,
+  },
+  filterScroll: {
+    paddingHorizontal: Layout.screenPadding.horizontal,
+    gap: Spacing.sm,
+  },
+  filterChip: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 8,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    borderColor: Colors.border.default,
+    backgroundColor: Colors.background.input,
+  },
+  filterChipActive: {
+    backgroundColor: Colors.accent.red + '20',
+    borderColor: Colors.accent.red,
+  },
+  filterText: {
+    fontFamily: Typography.fontFamily.medium,
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.tertiary,
+  },
+  filterTextActive: {
+    color: Colors.accent.red,
+    fontFamily: Typography.fontFamily.bold,
+  },
+  listContainer: {
+    padding: Layout.screenPadding.horizontal,
+    paddingVertical: Spacing.md,
+    paddingBottom: Spacing['4xl'] * 2, // Extra padding for FAB
+  },
+  card: {
+    backgroundColor: Colors.background.secondary,
+    borderRadius: BorderRadius.lg,
     padding: Spacing.lg,
-    paddingBottom: 100,
+    marginBottom: Spacing.md,
+    borderLeftWidth: 4,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
   },
-  laporanHeader: {
+  cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: Spacing.sm,
   },
-  laporanTitle: {
+  kategoriText: {
     fontFamily: Typography.fontFamily.semibold,
-    fontSize: Typography.fontSize.lg,
-    color: Colors.text.primary,
-    flex: 1,
-    marginRight: Spacing.sm,
-  },
-  laporanDescription: {
-    fontFamily: Typography.fontFamily.regular,
-    fontSize: Typography.fontSize.base,
+    fontSize: Typography.fontSize.xs,
     color: Colors.text.secondary,
-    marginBottom: Spacing.sm,
-    lineHeight: 20,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
-  laporanFooter: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.md,
+  statusBadge: {
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 4,
+    borderRadius: BorderRadius.md,
   },
-  laporanMeta: {
+  statusText: {
+    fontFamily: Typography.fontFamily.bold,
+    fontSize: Typography.fontSize.xs,
+  },
+  titleText: {
+    fontFamily: Typography.fontFamily.semibold,
+    fontSize: Typography.fontSize.base,
+    color: Colors.text.primary,
+    marginBottom: Spacing.md,
+    lineHeight: 22,
+  },
+  cardFooter: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: Spacing.xs,
-  },
-  metaIcon: {
-    fontSize: 14,
-  },
-  metaText: {
-    fontFamily: Typography.fontFamily.regular,
-    fontSize: Typography.fontSize.sm,
-    color: Colors.text.tertiary,
-  },
-  verifiedBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: Spacing.sm,
     paddingTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: Colors.border.dark,
   },
-  verifiedIcon: {
-    fontSize: 16,
-    marginRight: Spacing.xs,
+  footerItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
-  verifiedText: {
+  footerText: {
     fontFamily: Typography.fontFamily.medium,
-    fontSize: Typography.fontSize.sm,
-    color: Colors.success,
-  },
-  fabContainer: {
-    position: 'absolute',
-    bottom: Spacing.lg,
-    left: Spacing.lg,
-    right: Spacing.lg,
+    fontSize: Typography.fontSize.xs,
+    color: Colors.text.tertiary,
   },
   fab: {
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    position: 'absolute',
+    bottom: Spacing.xl,
+    right: Spacing.xl,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: Colors.accent.red,
+    justifyContent: 'center',
+    alignItems: 'center',
     elevation: 8,
+    shadowColor: Colors.accent.red,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
   },
 });
-
-export default LaporanListScreen;

@@ -1,18 +1,51 @@
-import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, {
+  AxiosInstance,
+  AxiosError,
+  InternalAxiosRequestConfig,
+  AxiosResponse,
+} from 'axios';
 import { SafeStorage } from '../utils/storage';
 import { API_ROUTES, STORAGE_KEYS } from '../constants';
 import { ApiError } from '../types';
-import { logApiRequest, logApiResponse, logApiError, debugNetworkConfig } from '../utils';
+import {
+  logApiRequest,
+  logApiResponse,
+  logApiError,
+  debugNetworkConfig,
+} from '../utils';
+
+declare const process:
+  | {
+      env?: Record<string, string | undefined>;
+    }
+  | undefined;
 
 // Debug network configuration on app start
 debugNetworkConfig();
 
 // Get API base URL from environment
-const API_BASE_URL = process.env.API_BASE_URL || 'http://10.0.2.2:8000/api';
-const API_TIMEOUT = parseInt(process.env.API_TIMEOUT || '30000', 10);
+const API_BASE_URL =
+  process?.env?.API_BASE_URL || 'http://10.48.91.79:8000/api/v1';
+const API_TIMEOUT = parseInt(process?.env?.API_TIMEOUT || '30000', 10);
+
+const isObject = (value: unknown): value is Record<string, any> => {
+  return typeof value === 'object' && value !== null;
+};
+
+export const unwrapApiData = <T>(payload: any): T => {
+  if (isObject(payload) && 'data' in payload) {
+    return payload.data as T;
+  }
+  return payload as T;
+};
 
 class ApiClient {
   private client: AxiosInstance;
+  private isRefreshing = false;
+  private failedQueue: Array<{
+    resolve: (value?: any) => void;
+    reject: (reason?: any) => void;
+  }> = [];
 
   constructor() {
     this.client = axios.create({
@@ -20,14 +53,28 @@ class ApiClient {
       timeout: API_TIMEOUT,
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json',
+        Accept: 'application/json',
       },
     });
 
-    // Request interceptor to add auth token
+    this.setupInterceptors();
+  }
+
+  private processQueue(error: any, token: string | null = null): void {
+    this.failedQueue.forEach(prom => {
+      if (error) {
+        prom.reject(error);
+      } else {
+        prom.resolve(token);
+      }
+    });
+
+    this.failedQueue = [];
+  }
+
+  private setupInterceptors(): void {
     this.client.interceptors.request.use(
       async (config: InternalAxiosRequestConfig) => {
-        // Check if this is a public endpoint (no auth required)
         const skipAuth = (config as any).skipAuth === true;
 
         if (!skipAuth) {
@@ -40,72 +87,102 @@ class ApiClient {
       },
       (error: AxiosError) => {
         return Promise.reject(error);
-      }
+      },
     );
 
-    // Response interceptor for error handling
     this.client.interceptors.response.use(
       (response: AxiosResponse) => response,
       async (error: AxiosError) => {
-        const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+        const originalRequest = error.config as InternalAxiosRequestConfig & {
+          _retry?: boolean;
+        };
 
-        // Handle 401 Unauthorized - Token expired
         if (error.response?.status === 401 && !originalRequest._retry) {
+          if (this.isRefreshing) {
+            return new Promise((resolve, reject) => {
+              this.failedQueue.push({ resolve, reject });
+            })
+              .then(token => {
+                if (originalRequest.headers) {
+                  originalRequest.headers.Authorization = `Bearer ${token}`;
+                }
+                return this.client(originalRequest);
+              })
+              .catch(err => {
+                return Promise.reject(err);
+              });
+          }
+
           originalRequest._retry = true;
+          this.isRefreshing = true;
 
           try {
-            // Try to refresh token
-            const refreshToken = await SafeStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+            const accessToken = await SafeStorage.getItem(
+              STORAGE_KEYS.ACCESS_TOKEN,
+            );
 
-            if (refreshToken) {
-              const response = await this.client.post(API_ROUTES.AUTH.REFRESH, {
-                refresh_token: refreshToken,
-              });
+            if (accessToken) {
+              const response = await this.client.post(
+                API_ROUTES.AUTH.REFRESH,
+                {},
+                {
+                  headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                  },
+                  skipAuth: true,
+                } as any,
+              );
 
-              const token = response.data?.data?.token;
+              const token = response.data?.data?.token || response.data?.token;
 
-              // Validate token exists before saving
               if (!token) {
                 throw new Error('Invalid refresh token response');
               }
 
-              // Save new token
               await SafeStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, token);
 
-              // Update authorization header
               if (originalRequest.headers) {
                 originalRequest.headers.Authorization = `Bearer ${token}`;
               }
 
-              // Retry original request
+              this.processQueue(null, token);
+
               return this.client(originalRequest);
             }
           } catch (refreshError) {
-            // Refresh failed, clear tokens and redirect to login
+            this.processQueue(refreshError, null);
+
             await SafeStorage.multiRemove([
               STORAGE_KEYS.ACCESS_TOKEN,
-              STORAGE_KEYS.REFRESH_TOKEN,
               STORAGE_KEYS.USER_DATA,
             ]);
-            // You can emit an event here to trigger logout navigation
+
             return Promise.reject(refreshError);
+          } finally {
+            this.isRefreshing = false;
           }
         }
 
-        // Handle other errors
         const apiError: ApiError = {
-          message: (error.response?.data as any)?.message || 'Terjadi kesalahan. Silakan coba lagi.',
+          message:
+            (error.response?.data as any)?.message ||
+            (error as any)?.message ||
+            'Terjadi kesalahan. Silakan coba lagi.',
+          code: (error.response?.data as any)?.code,
           errors: (error.response?.data as any)?.errors,
           status: error.response?.status,
         };
 
         return Promise.reject(apiError);
-      }
+      },
     );
   }
 
-  // Generic GET request
-  async get<T>(url: string, params?: any, options?: { skipAuth?: boolean }): Promise<T> {
+  async get<T>(
+    url: string,
+    params?: any,
+    options?: { skipAuth?: boolean },
+  ): Promise<T> {
     const fullUrl = API_BASE_URL + url;
     logApiRequest(fullUrl, 'GET', params);
 
@@ -122,8 +199,11 @@ class ApiClient {
     }
   }
 
-  // Generic POST request
-  async post<T>(url: string, data?: any, options?: { skipAuth?: boolean }): Promise<T> {
+  async post<T>(
+    url: string,
+    data?: any,
+    options?: { skipAuth?: boolean },
+  ): Promise<T> {
     const fullUrl = API_BASE_URL + url;
     logApiRequest(fullUrl, 'POST', data);
 
@@ -137,8 +217,11 @@ class ApiClient {
     }
   }
 
-  // Generic PUT request
-  async put<T>(url: string, data?: any, options?: { skipAuth?: boolean }): Promise<T> {
+  async put<T>(
+    url: string,
+    data?: any,
+    options?: { skipAuth?: boolean },
+  ): Promise<T> {
     const fullUrl = API_BASE_URL + url;
     logApiRequest(fullUrl, 'PUT', data);
 
@@ -152,8 +235,11 @@ class ApiClient {
     }
   }
 
-  // Generic PATCH request
-  async patch<T>(url: string, data?: any, options?: { skipAuth?: boolean }): Promise<T> {
+  async patch<T>(
+    url: string,
+    data?: any,
+    options?: { skipAuth?: boolean },
+  ): Promise<T> {
     const fullUrl = API_BASE_URL + url;
     logApiRequest(fullUrl, 'PATCH', data);
 
@@ -167,7 +253,6 @@ class ApiClient {
     }
   }
 
-  // Generic DELETE request
   async delete<T>(url: string, options?: { skipAuth?: boolean }): Promise<T> {
     const fullUrl = API_BASE_URL + url;
     logApiRequest(fullUrl, 'DELETE');
@@ -182,15 +267,20 @@ class ApiClient {
     }
   }
 
-  // Upload file with progress
-  async upload<T>(url: string, formData: FormData, onProgress?: (progress: number) => void): Promise<T> {
+  async upload<T>(
+    url: string,
+    formData: FormData,
+    onProgress?: (progress: number) => void,
+  ): Promise<T> {
     const response = await this.client.post<T>(url, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
-      onUploadProgress: (progressEvent) => {
+      onUploadProgress: progressEvent => {
         if (onProgress && progressEvent.total) {
-          const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          const progress = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total,
+          );
           onProgress(progress);
         }
       },
@@ -198,12 +288,10 @@ class ApiClient {
     return response.data;
   }
 
-  // Get the raw axios instance for custom requests
   getInstance(): AxiosInstance {
     return this.client;
   }
 }
 
-// Export singleton instance
 export const apiClient = new ApiClient();
 export default apiClient;

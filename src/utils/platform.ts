@@ -11,7 +11,7 @@ import { Platform } from 'react-native';
 export const getApiBaseUrl = (customIp?: string): string => {
   // If custom IP provided (for physical device)
   if (customIp) {
-    return `http://${customIp}:8000/api`;
+    return `http://${customIp}:8000/api/v1`;
   }
 
   // Android Emulator
@@ -20,17 +20,17 @@ export const getApiBaseUrl = (customIp?: string): string => {
     const isEmulator = __DEV__; // Running in development mode
 
     if (isEmulator) {
-      return 'http://10.0.2.2:8000/api';
+      return 'http://10.0.2.2:8000/api/v1';
     }
   }
 
   // iOS Simulator (can use localhost)
   if (Platform.OS === 'ios' && __DEV__) {
-    return 'http://localhost:8000/api';
+    return 'http://localhost:8000/api/v1';
   }
 
   // Default fallback (should be overridden with actual IP for physical devices)
-  return 'http://localhost:8000/api';
+  return 'http://localhost:8000/api/v1';
 };
 
 /**

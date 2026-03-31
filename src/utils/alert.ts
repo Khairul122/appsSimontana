@@ -1,4 +1,4 @@
-import { Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 
 /**
  * Alert utility for consistent and user-friendly notifications
@@ -20,7 +20,7 @@ export class AppAlert {
           onPress: callback,
         },
       ],
-      { cancelable: true }
+      { cancelable: true },
     );
   }
 
@@ -44,7 +44,9 @@ export class AppAlert {
       // Handle Laravel validation errors
       const errors = error.response.data.errors;
       const errorMessages = Object.keys(errors).map(key => {
-        const fieldErrors = Array.isArray(errors[key]) ? errors[key] : [errors[key]];
+        const fieldErrors = Array.isArray(errors[key])
+          ? errors[key]
+          : [errors[key]];
         return `${fieldErrors.join(', ')}`;
       });
       errorMessage = errorMessages.join('\n');
@@ -66,7 +68,7 @@ export class AppAlert {
           onPress: callback,
         },
       ],
-      { cancelable: true }
+      { cancelable: true },
     );
   }
 
@@ -86,7 +88,7 @@ export class AppAlert {
           onPress: callback,
         },
       ],
-      { cancelable: true }
+      { cancelable: true },
     );
   }
 
@@ -97,11 +99,7 @@ export class AppAlert {
    * @param buttons Optional buttons (default: OK)
    * @param callback Optional callback after button press
    */
-  static warning(
-    title: string,
-    message: string,
-    callback?: () => void
-  ): void {
+  static warning(title: string, message: string, callback?: () => void): void {
     Alert.alert(
       `⚠️ ${title}`,
       message,
@@ -111,7 +109,7 @@ export class AppAlert {
           onPress: callback,
         },
       ],
-      { cancelable: true }
+      { cancelable: true },
     );
   }
 
@@ -126,7 +124,7 @@ export class AppAlert {
     title: string,
     message: string,
     onConfirm: () => void,
-    onCancel?: () => void
+    onCancel?: () => void,
   ): void {
     Alert.alert(
       `🤔 ${title}`,
@@ -142,7 +140,7 @@ export class AppAlert {
           onPress: onConfirm,
         },
       ],
-      { cancelable: true }
+      { cancelable: true },
     );
   }
 
@@ -155,7 +153,7 @@ export class AppAlert {
   static deleteConfirm(
     itemName: string,
     onConfirm: () => void,
-    onCancel?: () => void
+    onCancel?: () => void,
   ): void {
     Alert.alert(
       '🗑️ Konfirmasi Penghapusan',
@@ -172,7 +170,7 @@ export class AppAlert {
           style: 'destructive',
         },
       ],
-      { cancelable: true }
+      { cancelable: true },
     );
   }
 
@@ -196,38 +194,49 @@ export class AppAlert {
           onPress: onConfirm,
         },
       ],
-      { cancelable: true }
+      { cancelable: true },
     );
   }
 }
 
 // Convenience functions for quick access
-export const showSuccess = (title: string, message: string, callback?: () => void) =>
-  AppAlert.success(title, message, callback);
+export const showSuccess = (
+  title: string,
+  message: string,
+  callback?: () => void,
+) => AppAlert.success(title, message, callback);
 
 export const showError = (title: string, error: any, callback?: () => void) =>
   AppAlert.error(title, error, callback);
 
-export const showInfo = (title: string, message: string, callback?: () => void) =>
-  AppAlert.info(title, message, callback);
+export const showInfo = (
+  title: string,
+  message: string,
+  callback?: () => void,
+) => AppAlert.info(title, message, callback);
 
-export const showWarning = (title: string, message: string, callback?: () => void) =>
-  AppAlert.warning(title, message, callback);
+export const showWarning = (
+  title: string,
+  message: string,
+  callback?: () => void,
+) => AppAlert.warning(title, message, callback);
 
 export const showConfirm = (
   title: string,
   message: string,
   onConfirm: () => void,
-  onCancel?: () => void
+  onCancel?: () => void,
 ) => AppAlert.confirm(title, message, onConfirm, onCancel);
 
 export const showDeleteConfirm = (
   itemName: string,
   onConfirm: () => void,
-  onCancel?: () => void
+  onCancel?: () => void,
 ) => AppAlert.deleteConfirm(itemName, onConfirm, onCancel);
 
-export const showLogoutConfirm = (onConfirm: () => void, onCancel?: () => void) =>
-  AppAlert.logoutConfirm(onConfirm, onCancel);
+export const showLogoutConfirm = (
+  onConfirm: () => void,
+  onCancel?: () => void,
+) => AppAlert.logoutConfirm(onConfirm, onCancel);
 
 export default AppAlert;

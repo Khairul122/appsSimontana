@@ -9,7 +9,6 @@ export { default as LaporanDetailScreen } from './laporan/LaporanDetailScreen';
 
 // BMKG Screens
 export { default as GempaScreen } from './bmkg/GempaScreen';
-export { default as CuacaScreen } from './bmkg/CuacaScreen';
 
 // Other Screens
 export { default as HomeScreen } from './HomeScreen';

@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  View,
   TouchableOpacity,
   Text,
   StyleSheet,
@@ -7,12 +8,18 @@ import {
   TextStyle,
   ActivityIndicator,
 } from 'react-native';
-import { Colors, Typography, BorderRadius, Spacing, Layout, Shadows } from '../../theme';
+import { Colors, Typography, BorderRadius, Spacing, Layout } from '../../theme';
 
 export interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success';
+  variant?:
+    | 'primary'
+    | 'secondary'
+    | 'outline'
+    | 'ghost'
+    | 'danger'
+    | 'success';
   size?: 'small' | 'medium' | 'large';
   disabled?: boolean;
   loading?: boolean;
@@ -36,66 +43,73 @@ const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
 }) => {
-  const getButtonStyle = (): ViewStyle => {
+  const getContainerStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
       borderRadius: BorderRadius.md,
       overflow: 'hidden',
     };
 
-    // Size
-    switch (size) {
-      case 'small':
-        baseStyle.height = Layout.buttonHeight.small;
-        baseStyle.paddingHorizontal = Spacing.md;
-        break;
-      case 'large':
-        baseStyle.height = Layout.buttonHeight.large;
-        baseStyle.paddingHorizontal = Spacing.xl;
-        break;
-      default:
-        baseStyle.height = Layout.buttonHeight.medium;
-        baseStyle.paddingHorizontal = Spacing.lg;
-    }
-
-    // Width
     if (fullWidth) {
       baseStyle.width = '100%';
     }
 
-    // Variant
-    switch (variant) {
-      case 'secondary':
-        baseStyle.backgroundColor = Colors.secondary;
-        break;
-      case 'outline':
-        baseStyle.backgroundColor = 'transparent';
-        baseStyle.borderWidth = 1;
-        baseStyle.borderColor = Colors.primary;
-        break;
-      case 'ghost':
-        baseStyle.backgroundColor = 'transparent';
-        break;
-      case 'danger':
-        baseStyle.backgroundColor = Colors.error;
-        break;
-      case 'success':
-        baseStyle.backgroundColor = Colors.success;
-        break;
-      default:
-        baseStyle.backgroundColor = Colors.primary;
-    }
-
-    // Disabled
+    // Non-gradient and specific variant spacing
     if (disabled || loading) {
       baseStyle.opacity = 0.5;
     }
 
-    // Shadow for non-ghost buttons
-    if (variant !== 'outline' && variant !== 'ghost') {
-      Object.assign(baseStyle, Shadows.small);
+    if (variant === 'danger' || variant === 'primary') {
+      baseStyle.shadowColor =
+        variant === 'danger' ? Colors.accent.red : Colors.primary;
+      baseStyle.shadowOffset = { width: 0, height: 4 };
+      baseStyle.shadowOpacity = 0.3;
+      baseStyle.shadowRadius = 8;
+      baseStyle.elevation = 6;
+    }
+
+    return baseStyle;
+  };
+
+  const getInnerStyle = (): ViewStyle => {
+    const baseStyle: ViewStyle = {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal:
+        size === 'small'
+          ? Spacing.md
+          : size === 'large'
+          ? Spacing.xl
+          : Spacing.lg,
+      height:
+        size === 'small'
+          ? Layout.buttonHeight.small
+          : size === 'large'
+          ? Layout.buttonHeight.large
+          : Layout.buttonHeight.medium,
+    };
+
+    switch (variant) {
+      case 'secondary':
+        baseStyle.backgroundColor = Colors.background.tertiary;
+        break;
+      case 'outline':
+        baseStyle.backgroundColor = 'transparent';
+        baseStyle.borderWidth = 1.5;
+        baseStyle.borderColor = Colors.primaryLight;
+        break;
+      case 'ghost':
+        baseStyle.backgroundColor = 'transparent';
+        break;
+      case 'success':
+        baseStyle.backgroundColor = Colors.accent.safe;
+        break;
+      case 'primary':
+        baseStyle.backgroundColor = Colors.primary;
+        break;
+      case 'danger':
+        baseStyle.backgroundColor = Colors.accent.red;
+        break;
     }
 
     return baseStyle;
@@ -104,56 +118,65 @@ const Button: React.FC<ButtonProps> = ({
   const getTextStyle = (): TextStyle => {
     const baseStyle: TextStyle = {
       fontFamily: Typography.fontFamily.semibold,
-      fontSize: Typography.fontSize.base,
-      color: Colors.white,
+      fontSize:
+        size === 'small'
+          ? Typography.fontSize.sm
+          : size === 'large'
+          ? Typography.fontSize.lg
+          : Typography.fontSize.base,
+      color: Colors.text.inverse,
     };
 
-    // Size
-    switch (size) {
-      case 'small':
-        baseStyle.fontSize = Typography.fontSize.sm;
-        break;
-      case 'large':
-        baseStyle.fontSize = Typography.fontSize.lg;
-        break;
-    }
-
-    // Variant
     switch (variant) {
+      case 'secondary':
+        baseStyle.color = Colors.text.primary;
+        break;
       case 'outline':
       case 'ghost':
-        baseStyle.color = Colors.primary;
+        baseStyle.color = Colors.primaryLight;
+        break;
+      case 'success':
+        baseStyle.color = Colors.text.inverse;
         break;
       default:
-        baseStyle.color = Colors.white;
+        baseStyle.color = Colors.text.inverse;
+        break;
     }
 
     return baseStyle;
   };
 
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <ActivityIndicator
+          size={size === 'small' ? 'small' : 'small'}
+          color={
+            variant === 'outline' || variant === 'ghost'
+              ? Colors.primaryLight
+              : Colors.text.inverse
+          }
+        />
+      );
+    }
+
+    return (
+      <>
+        {icon && iconPosition === 'left' && icon}
+        <Text style={[styles.text, getTextStyle(), textStyle]}>{title}</Text>
+        {icon && iconPosition === 'right' && icon}
+      </>
+    );
+  };
+
   return (
     <TouchableOpacity
-      style={[styles.button, getButtonStyle(), style]}
+      style={[styles.button, getContainerStyle(), style]}
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.7}
+      activeOpacity={0.8}
     >
-      {loading ? (
-        <ActivityIndicator
-          size={size === 'small' ? 'small' : 'large'}
-          color={variant === 'outline' || variant === 'ghost' ? Colors.primary : Colors.white}
-        />
-      ) : (
-        <>
-          {icon && iconPosition === 'left' && (
-            <>{icon}</>
-          )}
-          <Text style={[styles.text, getTextStyle(), textStyle]}>{title}</Text>
-          {icon && iconPosition === 'right' && (
-            <>{icon}</>
-          )}
-        </>
-      )}
+      <View style={getInnerStyle()}>{renderContent()}</View>
     </TouchableOpacity>
   );
 };

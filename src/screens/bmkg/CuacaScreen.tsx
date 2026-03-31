@@ -1,162 +1,322 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   RefreshControl,
-  TextInput,
+  Image,
 } from 'react-native';
-import { Card, Loading, Button } from '../../components/common';
-import { Colors, Typography, Spacing } from '../../theme';
-import { useQuery } from '@tanstack/react-query';
-import { bmkgService } from '../../api';
-import { PrakiraanCuaca } from '../../types';
+import { Colors, Typography, Spacing, BorderRadius, Layout } from '../../theme';
+import { WilayahPicker } from '../../components/forms/WilayahPicker';
+import { usePrakiraanCuaca } from '../../hooks/useBMKG';
+import { GradientCard } from '../../components/common/GradientCard';
+import { SkeletonLoader } from '../../components/common/SkeletonLoader';
+import EmptyState from '../../components/common/EmptyState';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { format, parseISO } from 'date-fns';
+import { id } from 'date-fns/locale';
 
-const CuacaScreen: React.FC = () => {
-  const [wilayahId, setWilayahId] = useState('501264'); // Default: Jakarta
+const normalizeAdm4Code = (value: string): string => {
+  const compact = value.replace(/[^0-9]/g, '');
+  if (compact.length !== 10) {
+    return value;
+  }
 
-  const { data: cuaca, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: ['prakiraan-cuaca', wilayahId],
-    queryFn: () => bmkgService.getPrakiraanCuaca(parseInt(wilayahId)),
-    enabled: !!wilayahId,
-  });
+  return `${compact.slice(0, 2)}.${compact.slice(2, 4)}.${compact.slice(
+    4,
+    6,
+  )}.${compact.slice(6)}`;
+};
 
-  const getWeatherIcon = (weather: string): string => {
-    const weatherLower = weather.toLowerCase();
-    if (weatherLower.includes('cerah') || weatherLower.includes('clear')) return '☀️';
-    if (weatherLower.includes('berawan') || weatherLower.includes('cloudy')) return '⛅';
-    if (weatherLower.includes('hujan') || weatherLower.includes('rain')) return '🌧️';
-    if (weatherLower.includes('badai') || weatherLower.includes('storm')) return '⛈️';
-    if (weatherLower.includes('kabut') || weatherLower.includes('fog')) return '🌫️';
-    return '🌤️';
+export const CuacaScreen = () => {
+  const [selectedWilayahId, setSelectedWilayahId] = useState<string | null>(
+    null,
+  );
+  const [selectedWilayahName, setSelectedWilayahName] = useState<string>('');
+
+  const { data, isLoading, isError, refetch, isRefetching } =
+    usePrakiraanCuaca(selectedWilayahId);
+
+  const onDesaChange = (desaId: number, name: string, wilayahCode?: string) => {
+    const normalizedFromWilayahCode = wilayahCode
+      ? normalizeAdm4Code(wilayahCode)
+      : '';
+    const normalizedFromDesaId = normalizeAdm4Code(desaId.toString());
+
+    const normalizedWilayahCode =
+      normalizedFromWilayahCode || normalizedFromDesaId;
+
+    if (!normalizedWilayahCode) {
+      return;
+    }
+
+    setSelectedWilayahId(normalizedWilayahCode);
+    setSelectedWilayahName(name);
   };
 
-  const renderCuacaItem = (item: any) => (
-    <Card elevation="small" padding="medium" key={item.tanggal + item.waktu}>
-      <View style={styles.cuacaHeader}>
-        <View>
-          <Text style={styles.dateText}>{item.tanggal}</Text>
-          <Text style={styles.timeText}>{item.waktu}</Text>
-        </View>
-        <Text style={styles.weatherIcon}>{getWeatherIcon(item.cuaca)}</Text>
-      </View>
+  const getWeatherIcon = (desc: string) => {
+    const d = desc.toLowerCase();
+    if (d.includes('cerah berawan')) return 'partly-sunny';
+    if (d.includes('cerah')) return 'sunny';
+    if (d.includes('petir')) return 'thunderstorm';
+    if (d.includes('hujan')) return 'rainy';
+    if (d.includes('berawan')) return 'cloudy';
+    if (d.includes('kabut')) return 'cloud-outline';
+    return 'partly-sunny';
+  };
 
-      <View style={styles.temperatureSection}>
-        <View style={styles.tempItem}>
-          <Text style={styles.tempIcon}>🌡️</Text>
-          <View>
-            <Text style={styles.tempLabel}>Suhu Min</Text>
-            <Text style={styles.tempValue}>{item.suhu_min}°C</Text>
-          </View>
-        </View>
+  const forecastItems = useMemo(() => {
+    if (!Array.isArray(data?.cuaca)) {
+      return [];
+    }
 
-        <View style={styles.tempItem}>
-          <Text style={styles.tempIcon}>🌡️</Text>
-          <View>
-            <Text style={styles.tempLabel}>Suhu Max</Text>
-            <Text style={styles.tempValue}>{item.suhu_max}°C</Text>
-          </View>
-        </View>
-      </View>
+    return data.cuaca
+      .flatMap(group => (Array.isArray(group) ? group : []))
+      .filter(item => !!item?.local_datetime || !!item?.datetime)
+      .sort((a, b) => {
+        const dateA = new Date(
+          (a.local_datetime || a.datetime || '').replace(' ', 'T'),
+        ).getTime();
+        const dateB = new Date(
+          (b.local_datetime || b.datetime || '').replace(' ', 'T'),
+        ).getTime();
+        return dateA - dateB;
+      });
+  }, [data]);
 
-      <View style={styles.humiditySection}>
-        <View style={styles.humidityItem}>
-          <Text style={styles.humidityIcon}>💧</Text>
-          <View>
-            <Text style={styles.humidityLabel}>Kelembaban Min</Text>
-            <Text style={styles.humidityValue}>{item.kelembaban_min}%</Text>
-          </View>
-        </View>
+  const currentForecast = forecastItems[0];
+  const hourlyForecast = forecastItems.slice(0, 12);
 
-        <View style={styles.humidityItem}>
-          <Text style={styles.humidityIcon}>💧</Text>
-          <View>
-            <Text style={styles.humidityLabel}>Kelembaban Max</Text>
-            <Text style={styles.humidityValue}>{item.kelembaban_max}%</Text>
-          </View>
-        </View>
-      </View>
+  const dailyForecast = useMemo(() => {
+    const groups: Record<string, typeof forecastItems> = {};
 
-      <View style={styles.weatherStatus}>
-        <Text style={styles.weatherStatusText}>{item.cuaca}</Text>
-      </View>
-    </Card>
-  );
+    forecastItems.forEach(item => {
+      const dateObj = parseISO(item.local_datetime.replace(' ', 'T'));
+      const key = format(dateObj, 'yyyy-MM-dd');
+      if (!groups[key]) {
+        groups[key] = [];
+      }
+      groups[key].push(item);
+    });
+
+    return Object.entries(groups)
+      .slice(0, 3)
+      .map(([dayKey, items]) => {
+        const temps = items.map(item => item.t);
+        const minTemp = Math.min(...temps);
+        const maxTemp = Math.max(...temps);
+
+        return {
+          dayKey,
+          items,
+          minTemp,
+          maxTemp,
+          weatherDesc: items[0]?.weather_desc || '-',
+          iconUrl: items[0]?.image,
+        };
+      });
+  }, [forecastItems]);
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Prakiraan Cuaca</Text>
-        <Text style={styles.headerSubtitle}>Data dari BMKG</Text>
-      </View>
-
-      {/* Search Input */}
-      <Card elevation="small" padding="small" style={styles.searchCard}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Masukkan ID Wilayah"
-          value={wilayahId}
-          onChangeText={setWilayahId}
-          keyboardType="numeric"
-          placeholderTextColor={Colors.text.tertiary}
-        />
-      </Card>
-
-      {/* Content */}
       <ScrollView
-        style={styles.content}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={refetch}
-            colors={[Colors.primary]}
+            colors={[Colors.accent.safe]}
+            tintColor={Colors.accent.safe}
           />
         }
-        showsVerticalScrollIndicator={false}
       >
-        {isLoading ? (
-          <Loading text="Memuat data cuaca..." />
-        ) : cuaca ? (
-          <>
-            {/* Location Header */}
-            <Card elevation="small" padding="medium">
-              <Text style={styles.locationName}>{cuaca.nama_wilayah}</Text>
-              <Text style={styles.locationId}>ID: {cuaca.wilayah_id}</Text>
-            </Card>
+        <Text style={styles.headerTitle}>Prakiraan Cuaca</Text>
+        <Text style={styles.headerSubtitle}>
+          Pilih wilayah untuk melihat prakiraan cuaca 3 hari ke depan
+        </Text>
 
-            {/* Weather List */}
-            {cuaca.cuaca && cuaca.cuaca.length > 0 ? (
-              cuaca.cuaca.map((item) => renderCuacaItem(item))
-            ) : (
-              <Card elevation="small" padding="large">
-                <Text style={styles.noDataText}>Tidak ada data cuaca</Text>
-              </Card>
-            )}
-          </>
-        ) : (
-          <Card elevation="small" padding="large">
-            <Text style={styles.noDataText}>Gagal memuat data</Text>
-          </Card>
+        <View style={styles.pickerContainer}>
+          <WilayahPicker onDesaChange={onDesaChange} />
+        </View>
+
+        {!selectedWilayahId && (
+          <EmptyState
+            icon="map-outline"
+            title="Pilih Wilayah"
+            message="Silakan pilih desa/kelurahan untuk melihat prakiraan cuaca."
+          />
         )}
 
-        {/* Info Card */}
-        <Card elevation="small" padding="medium" backgroundColor={Colors.infoLight + '20'}>
-          <Text style={styles.infoTitle}>ℹ️ Informasi</Text>
-          <Text style={styles.infoText}>
-            Masukkan ID wilayah untuk melihat prakiraan cuaca. Contoh: 501264 untuk Jakarta
-          </Text>
-          <Button
-            title="Refresh Data"
-            onPress={() => refetch()}
-            variant="outline"
-            size="small"
-            style={styles.refreshButton}
-          />
-        </Card>
+        {isLoading && (
+          <View style={styles.loaderContainer}>
+            <SkeletonLoader height={120} style={{ marginBottom: Spacing.md }} />
+            <SkeletonLoader height={120} style={{ marginBottom: Spacing.md }} />
+            <SkeletonLoader height={120} />
+          </View>
+        )}
 
-        <View style={{ height: Spacing.xl }} />
+        {isError && (
+          <EmptyState
+            icon="warning-outline"
+            title="Gagal Memuat Data"
+            message="Terjadi kesalahan saat mengambil prakiraan cuaca. Pastikan koneksi internet Anda stabil."
+          />
+        )}
+
+        {data && forecastItems.length > 0 && currentForecast && (
+          <View style={styles.cuacaContainer}>
+            <GradientCard style={styles.currentCard} padding="large">
+              <View style={styles.currentHeader}>
+                <View style={styles.currentTitleWrap}>
+                  <Text style={styles.sectionTitle}>
+                    <Icon
+                      name="location"
+                      size={18}
+                      color={Colors.primaryLight}
+                    />{' '}
+                    {selectedWilayahName || data.lokasi?.desa || 'Wilayah'}
+                  </Text>
+                  <Text style={styles.areaText}>
+                    {data.lokasi?.kecamatan || '-'},{' '}
+                    {data.lokasi?.kotkab || '-'}
+                  </Text>
+                  {data.lokasi?.adm4 ? (
+                    <Text style={styles.adm4Text}>
+                      ADM4: {data.lokasi.adm4}
+                    </Text>
+                  ) : null}
+                </View>
+
+                {currentForecast.image ? (
+                  <Image
+                    source={{ uri: currentForecast.image }}
+                    style={styles.heroWeatherIcon}
+                    resizeMode="contain"
+                  />
+                ) : (
+                  <Icon
+                    name={getWeatherIcon(currentForecast.weather_desc)}
+                    size={56}
+                    color={Colors.text.primary}
+                  />
+                )}
+              </View>
+
+              <View style={styles.currentTempRow}>
+                <Text style={styles.currentTemp}>{currentForecast.t}°</Text>
+                <View style={styles.currentMetaBlock}>
+                  <Text style={styles.currentDesc}>
+                    {currentForecast.weather_desc}
+                  </Text>
+                  <Text style={styles.currentTime}>
+                    {format(
+                      parseISO(
+                        currentForecast.local_datetime.replace(' ', 'T'),
+                      ),
+                      'EEEE, dd MMM • HH:mm',
+                      { locale: id },
+                    )}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.metricsRow}>
+                <View style={styles.metricChip}>
+                  <Icon name="water" size={14} color={Colors.text.secondary} />
+                  <Text style={styles.metricText}>{currentForecast.hu}%</Text>
+                </View>
+                <View style={styles.metricChip}>
+                  <Icon
+                    name="rainy-outline"
+                    size={14}
+                    color={Colors.text.secondary}
+                  />
+                  <Text style={styles.metricText}>
+                    {currentForecast.tp ?? 0} mm
+                  </Text>
+                </View>
+                <View style={styles.metricChip}>
+                  <Icon
+                    name="navigate"
+                    size={14}
+                    color={Colors.text.secondary}
+                  />
+                  <Text style={styles.metricText}>
+                    {currentForecast.ws} km/j {currentForecast.wd}
+                  </Text>
+                </View>
+                <View style={styles.metricChip}>
+                  <Icon name="eye" size={14} color={Colors.text.secondary} />
+                  <Text style={styles.metricText}>
+                    {currentForecast.vs_text}
+                  </Text>
+                </View>
+              </View>
+            </GradientCard>
+
+            <Text style={styles.subSectionTitle}>Per Jam</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.hourlyScrollContent}
+            >
+              {hourlyForecast.map((item, index) => {
+                const dateObj = parseISO(item.local_datetime.replace(' ', 'T'));
+                return (
+                  <View
+                    key={`${item.datetime}-${index}`}
+                    style={styles.hourCard}
+                  >
+                    <Text style={styles.hourTime}>
+                      {format(dateObj, 'HH:mm')}
+                    </Text>
+                    {item.image ? (
+                      <Image
+                        source={{ uri: item.image }}
+                        style={styles.hourIcon}
+                        resizeMode="contain"
+                      />
+                    ) : (
+                      <Icon
+                        name={getWeatherIcon(item.weather_desc)}
+                        size={20}
+                        color={Colors.text.primary}
+                      />
+                    )}
+                    <Text style={styles.hourTemp}>{item.t}°</Text>
+                    <Text style={styles.hourRain}>{item.tp ?? 0} mm</Text>
+                  </View>
+                );
+              })}
+            </ScrollView>
+
+            <Text style={styles.subSectionTitle}>3 Hari Kedepan</Text>
+            {dailyForecast.map(day => {
+              const dayDate = parseISO(`${day.dayKey}T00:00:00`);
+              return (
+                <GradientCard
+                  key={day.dayKey}
+                  style={styles.dailyCard}
+                  padding="medium"
+                >
+                  <View style={styles.dailyHeader}>
+                    <View>
+                      <Text style={styles.dailyDate}>
+                        {format(dayDate, 'EEEE, dd MMM', { locale: id })}
+                      </Text>
+                      <Text style={styles.dailyDesc}>{day.weatherDesc}</Text>
+                    </View>
+                    <View style={styles.dailyRight}>
+                      <Text style={styles.dailyTemp}>{day.maxTemp}°</Text>
+                      <Text style={styles.dailyTempMin}>{day.minTemp}°</Text>
+                    </View>
+                  </View>
+                </GradientCard>
+              );
+            })}
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -165,158 +325,191 @@ const CuacaScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background.secondary,
+    backgroundColor: Colors.background.primary,
   },
-  header: {
-    padding: Spacing.lg,
-    backgroundColor: Colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border.light,
+  scrollContent: {
+    padding: Layout.screenPadding.horizontal,
   },
   headerTitle: {
     fontFamily: Typography.fontFamily.bold,
-    fontSize: Typography.fontSize.xl,
+    fontSize: Typography.fontSize['2xl'],
     color: Colors.text.primary,
+    marginBottom: Spacing.xs,
   },
   headerSubtitle: {
     fontFamily: Typography.fontFamily.regular,
     fontSize: Typography.fontSize.sm,
     color: Colors.text.secondary,
-    marginTop: Spacing.xs,
+    marginBottom: Spacing.xl,
   },
-  searchCard: {
-    marginHorizontal: Spacing.lg,
-    marginTop: Spacing.lg,
+  pickerContainer: {
+    backgroundColor: Colors.background.secondary,
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    marginBottom: Spacing.xl,
   },
-  searchInput: {
-    fontFamily: Typography.fontFamily.regular,
-    fontSize: Typography.fontSize.base,
-    color: Colors.text.primary,
-    padding: Spacing.sm,
+  loaderContainer: {
+    marginTop: Spacing.md,
   },
-  content: {
-    flex: 1,
-    padding: Spacing.lg,
+  cuacaContainer: {
+    marginTop: Spacing.sm,
   },
-  locationName: {
-    fontFamily: Typography.fontFamily.bold,
-    fontSize: Typography.fontSize.xl,
+  sectionTitle: {
+    fontFamily: Typography.fontFamily.semibold,
+    fontSize: Typography.fontSize.lg,
     color: Colors.text.primary,
     marginBottom: Spacing.xs,
   },
-  locationId: {
-    fontFamily: Typography.fontFamily.regular,
-    fontSize: Typography.fontSize.sm,
-    color: Colors.text.tertiary,
+  subSectionTitle: {
+    fontFamily: Typography.fontFamily.semibold,
+    fontSize: Typography.fontSize.base,
+    color: Colors.text.primary,
+    marginTop: Spacing.md,
+    marginBottom: Spacing.sm,
   },
-  cuacaHeader: {
+  currentCard: {
+    marginBottom: Spacing.sm,
+  },
+  currentHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: Spacing.md,
+    alignItems: 'flex-start',
   },
-  dateText: {
+  currentTitleWrap: {
+    flex: 1,
+    marginRight: Spacing.sm,
+  },
+  areaText: {
+    fontFamily: Typography.fontFamily.regular,
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.secondary,
+  },
+  adm4Text: {
+    fontFamily: Typography.fontFamily.medium,
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.secondary,
+    marginTop: Spacing.xs,
+  },
+  heroWeatherIcon: {
+    width: 64,
+    height: 64,
+  },
+  currentTempRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginTop: Spacing.md,
+    marginBottom: Spacing.sm,
+  },
+  currentTemp: {
+    fontFamily: Typography.fontFamily.bold,
+    fontSize: 54,
+    lineHeight: 56,
+    color: Colors.text.primary,
+    marginRight: Spacing.md,
+  },
+  currentMetaBlock: {
+    flex: 1,
+    paddingBottom: Spacing.xs,
+  },
+  currentDesc: {
     fontFamily: Typography.fontFamily.semibold,
     fontSize: Typography.fontSize.base,
     color: Colors.text.primary,
   },
-  timeText: {
+  currentTime: {
     fontFamily: Typography.fontFamily.regular,
     fontSize: Typography.fontSize.sm,
     color: Colors.text.secondary,
     marginTop: Spacing.xs,
   },
-  weatherIcon: {
-    fontSize: 48,
-  },
-  temperatureSection: {
+  metricsRow: {
     flexDirection: 'row',
-    marginBottom: Spacing.md,
-    gap: Spacing.md,
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
   },
-  tempItem: {
-    flex: 1,
+  metricChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.full,
     backgroundColor: Colors.background.secondary,
-    borderRadius: 8,
+    gap: Spacing.xs,
   },
-  tempIcon: {
-    fontSize: 24,
-    marginRight: Spacing.sm,
-  },
-  tempLabel: {
-    fontFamily: Typography.fontFamily.regular,
+  metricText: {
+    fontFamily: Typography.fontFamily.medium,
     fontSize: Typography.fontSize.xs,
     color: Colors.text.secondary,
   },
-  tempValue: {
+  hourlyScrollContent: {
+    paddingRight: Spacing.md,
+    gap: Spacing.sm,
+  },
+  hourCard: {
+    width: 82,
+    backgroundColor: Colors.background.secondary,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hourTime: {
+    fontFamily: Typography.fontFamily.medium,
+    fontSize: Typography.fontSize.xs,
+    color: Colors.text.secondary,
+  },
+  hourIcon: {
+    width: 24,
+    height: 24,
+    marginVertical: Spacing.xs,
+  },
+  hourTemp: {
+    fontFamily: Typography.fontFamily.semibold,
+    fontSize: Typography.fontSize.base,
+    color: Colors.text.primary,
+  },
+  hourRain: {
+    fontFamily: Typography.fontFamily.regular,
+    fontSize: Typography.fontSize.xs,
+    color: Colors.text.tertiary,
+    marginTop: 2,
+  },
+  dailyCard: {
+    marginBottom: Spacing.sm,
+  },
+  dailyHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  dailyDate: {
+    fontFamily: Typography.fontFamily.semibold,
+    fontSize: Typography.fontSize.base,
+    color: Colors.text.primary,
+  },
+  dailyDesc: {
+    fontFamily: Typography.fontFamily.regular,
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.secondary,
+    marginTop: Spacing.xs,
+  },
+  dailyRight: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: Spacing.xs,
+  },
+  dailyTemp: {
     fontFamily: Typography.fontFamily.bold,
     fontSize: Typography.fontSize.lg,
     color: Colors.text.primary,
   },
-  humiditySection: {
-    flexDirection: 'row',
-    marginBottom: Spacing.md,
-    gap: Spacing.md,
-  },
-  humidityItem: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: Spacing.sm,
-    backgroundColor: Colors.background.secondary,
-    borderRadius: 8,
-  },
-  humidityIcon: {
-    fontSize: 20,
-    marginRight: Spacing.sm,
-  },
-  humidityLabel: {
-    fontFamily: Typography.fontFamily.regular,
-    fontSize: Typography.fontSize.xs,
-    color: Colors.text.secondary,
-  },
-  humidityValue: {
-    fontFamily: Typography.fontFamily.bold,
-    fontSize: Typography.fontSize.base,
-    color: Colors.info,
-  },
-  weatherStatus: {
-    marginTop: Spacing.sm,
-    paddingTop: Spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
-    alignItems: 'center',
-  },
-  weatherStatusText: {
-    fontFamily: Typography.fontFamily.semibold,
-    fontSize: Typography.fontSize.base,
-    color: Colors.text.primary,
-  },
-  noDataText: {
-    fontFamily: Typography.fontFamily.regular,
+  dailyTempMin: {
+    fontFamily: Typography.fontFamily.medium,
     fontSize: Typography.fontSize.base,
     color: Colors.text.tertiary,
-    textAlign: 'center',
-    padding: Spacing.md,
-  },
-  infoTitle: {
-    fontFamily: Typography.fontFamily.semibold,
-    fontSize: Typography.fontSize.base,
-    color: Colors.infoDark,
-    marginBottom: Spacing.xs,
-  },
-  infoText: {
-    fontFamily: Typography.fontFamily.regular,
-    fontSize: Typography.fontSize.sm,
-    color: Colors.text.secondary,
-    marginBottom: Spacing.md,
-    lineHeight: 20,
-  },
-  refreshButton: {
-    marginTop: Spacing.sm,
   },
 });
 

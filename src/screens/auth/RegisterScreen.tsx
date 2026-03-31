@@ -3,333 +3,368 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
+  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  Alert,
 } from 'react-native';
-import { useAuth } from '../../context/AuthContext';
-import { Button, Input, Card, Dropdown } from '../../components/common';
-import { Colors, Typography, Spacing, BorderRadius } from '../../theme';
-import { RegisterRequest, Provinsi, Kabupaten, Kecamatan, Desa } from '../../types';
 import { useNavigation } from '@react-navigation/native';
-import { AppAlert } from '../../utils';
-import { useQuery } from '@tanstack/react-query';
-import { wilayahService } from '../../api';
+import LinearGradient from 'react-native-linear-gradient';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { authService } from '../../api/authService';
+import { Colors, Typography, Spacing, Layout, BorderRadius } from '../../theme';
+import Input from '../../components/common/Input';
+import Button from '../../components/common/Button';
+import { WilayahPicker } from '../../components/forms/WilayahPicker';
 
-const RegisterScreen: React.FC = () => {
-  const { register } = useAuth();
-  const navigation = useNavigation();
+export default function RegisterScreen() {
+  const navigation = useNavigation<any>();
 
-  // Form data state
-  const [formData, setFormData] = useState<RegisterRequest>({
-    nama: '',
-    username: '',
-    email: '',
-    password: '',
-    password_confirmation: '',
-    role: 'Warga',
-    no_telepon: '',
-    alamat: '',
-    id_desa: undefined,
-  });
+  const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
 
-  // Wilayah selection state
-  const [selectedProvinsi, setSelectedProvinsi] = useState<number | undefined>();
-  const [selectedKabupaten, setSelectedKabupaten] = useState<number | undefined>();
-  const [selectedKecamatan, setSelectedKecamatan] = useState<number | undefined>();
-  const [selectedDesa, setSelectedDesa] = useState<number | undefined>();
+  // Form State
+  const [nama, setNama] = useState('');
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
+  const [noTelepon, setNoTelepon] = useState('');
+  const [idDesa, setIdDesa] = useState<number | null>(null);
 
-  const [errors, setErrors] = useState<Partial<Record<keyof RegisterRequest, string>>>({});
-  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword] = useState(false);
 
-  // Fetch data wilayah
-  const { data: provinsiList } = useQuery({
-    queryKey: ['provinsi'],
-    queryFn: () => wilayahService.getProvinsi(),
-  });
-
-  const { data: kabupatenList, refetch: refetchKabupaten } = useQuery({
-    queryKey: ['kabupaten', selectedProvinsi],
-    queryFn: () => selectedProvinsi ? wilayahService.getKabupaten(selectedProvinsi) : Promise.resolve([]),
-    enabled: !!selectedProvinsi,
-  });
-
-  const { data: kecamatanList, refetch: refetchKecamatan } = useQuery({
-    queryKey: ['kecamatan', selectedKabupaten],
-    queryFn: () => selectedKabupaten ? wilayahService.getKecamatan(selectedKabupaten) : Promise.resolve([]),
-    enabled: !!selectedKabupaten,
-  });
-
-  const { data: desaList, refetch: refetchDesa } = useQuery({
-    queryKey: ['desa', selectedKecamatan],
-    queryFn: () => selectedKecamatan ? wilayahService.getDesa(selectedKecamatan) : Promise.resolve([]),
-    enabled: !!selectedKecamatan,
-  });
-
-  const validateForm = (): boolean => {
-    const newErrors: Partial<Record<keyof RegisterRequest, string>> = {};
-
-    if (!formData.nama) {
-      newErrors.nama = 'Nama wajib diisi';
+  const handleNext = () => {
+    if (!nama || !username || !email || !password || !passwordConfirmation) {
+      Alert.alert('Gagal', 'Semua field di formulir pertama wajib diisi');
+      return;
     }
-
-    if (!formData.username) {
-      newErrors.username = 'Username wajib diisi';
+    if (password !== passwordConfirmation) {
+      Alert.alert('Gagal', 'Password konfirmasi tidak cocok');
+      return;
     }
-
-    if (!formData.email) {
-      newErrors.email = 'Email wajib diisi';
-    }
-
-    if (!formData.password) {
-      newErrors.password = 'Password wajib diisi';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password minimal 6 karakter';
-    }
-
-    if (formData.password !== formData.password_confirmation) {
-      newErrors.password_confirmation = 'Konfirmasi password tidak cocok';
-    }
-
-    if (!formData.id_desa) {
-      newErrors.id_desa = 'Desa wajib dipilih';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  // Handler functions for wilayah selection
-  const handleProvinsiSelect = (value: number) => {
-    setSelectedProvinsi(value);
-    setSelectedKabupaten(undefined);
-    setSelectedKecamatan(undefined);
-    setSelectedDesa(undefined);
-    setFormData({ ...formData, id_desa: undefined });
-  };
-
-  const handleKabupatenSelect = (value: number) => {
-    setSelectedKabupaten(value);
-    setSelectedKecamatan(undefined);
-    setSelectedDesa(undefined);
-    setFormData({ ...formData, id_desa: undefined });
-  };
-
-  const handleKecamatanSelect = (value: number) => {
-    setSelectedKecamatan(value);
-    setSelectedDesa(undefined);
-    setFormData({ ...formData, id_desa: undefined });
-  };
-
-  const handleDesaSelect = (value: number) => {
-    setSelectedDesa(value);
-    setFormData({ ...formData, id_desa: value });
+    setStep(2);
   };
 
   const handleRegister = async () => {
-    if (!validateForm()) {
+    if (!idDesa || !noTelepon) {
+      Alert.alert(
+        'Gagal',
+        'Nomor telepon dan desa tempat tinggal wajib diisi.',
+      );
       return;
     }
 
-    setIsLoading(true);
     try {
-      const registerData = await register(formData);
+      setLoading(true);
+      await authService.register({
+        nama,
+        username,
+        email,
+        password,
+        password_confirmation: passwordConfirmation,
+        role: 'Warga',
+        no_telepon: noTelepon,
+        id_desa: idDesa,
+      });
 
-      // Show success message
-      AppAlert.success(
+      Alert.alert(
         'Pendaftaran Berhasil',
-        `Akun dengan username "${registerData.username}" telah berhasil dibuat. Silakan masuk dengan kata sandi Anda.`,
-        () => {
-          // Navigate to Login screen
-          navigation.navigate('Login' as never);
-        }
+        'Akun Anda berhasil didaftarkan. Silakan login.',
+        [{ text: 'OK', onPress: () => navigation.navigate('Login') }],
       );
     } catch (error: any) {
-      // Show detailed error message
-      AppAlert.error('Pendaftaran Gagal', error);
+      Alert.alert(
+        'Pendaftaran Gagal',
+        error.message || 'Terjadi kesalahan saat pendaftaran.',
+      );
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
+  const renderStepOne = () => (
+    <View style={styles.formContainer}>
+      <Text style={styles.sectionTitle}>Informasi Akun</Text>
+
+      <Input
+        label="Nama Lengkap *"
+        placeholder="Masukkan nama sesuai KTP"
+        value={nama}
+        onChangeText={setNama}
+        icon={<Icon name="person" size={20} color={Colors.text.tertiary} />}
+      />
+
+      <Input
+        label="Username *"
+        placeholder="Pilih username"
+        value={username}
+        onChangeText={setUsername}
+        autoCapitalize="none"
+        icon={<Icon name="at" size={20} color={Colors.text.tertiary} />}
+      />
+
+      <Input
+        label="Email *"
+        placeholder="Masukkan email aktif"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        icon={<Icon name="mail" size={20} color={Colors.text.tertiary} />}
+      />
+
+      <Input
+        label="Password *"
+        placeholder="Minimal 8 karakter"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry={!showPassword}
+        icon={
+          <Icon name="lock-closed" size={20} color={Colors.text.tertiary} />
+        }
+      />
+
+      <Input
+        label="Konfirmasi Password *"
+        placeholder="Ulangi password di atas"
+        value={passwordConfirmation}
+        onChangeText={setPasswordConfirmation}
+        secureTextEntry={!showPassword}
+        icon={
+          <Icon
+            name="checkmark-circle"
+            size={20}
+            color={Colors.text.tertiary}
+          />
+        }
+      />
+
+      <Button
+        title="Lanjut"
+        onPress={handleNext}
+        variant="primary"
+        fullWidth
+        style={{ marginTop: Spacing.md }}
+      />
+    </View>
+  );
+
+  const renderStepTwo = () => (
+    <View style={styles.formContainer}>
+      <Text style={styles.sectionTitle}>Data Wilayah & Kontak</Text>
+
+      <Input
+        label="Nomor Telepon / WhatsApp *"
+        placeholder="Contoh: 081234567890"
+        value={noTelepon}
+        onChangeText={setNoTelepon}
+        keyboardType="phone-pad"
+        icon={<Icon name="call" size={20} color={Colors.text.tertiary} />}
+      />
+
+      <Text style={styles.inputLabel}>Pilih Wilayah Domisili *</Text>
+      <View style={styles.pickerWrapper}>
+        <WilayahPicker onDesaChange={desaId => setIdDesa(desaId)} />
+      </View>
+
+      <View style={styles.actionRow}>
+        <Button
+          title="Kembali"
+          onPress={() => setStep(1)}
+          variant="outline"
+          style={styles.actionButtonLeft}
+        />
+        <Button
+          title="Daftar"
+          onPress={handleRegister}
+          variant="success"
+          loading={loading}
+          style={styles.actionButtonRight}
+        />
+      </View>
+    </View>
+  );
+
   return (
     <KeyboardAvoidingView
-      style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.container}
     >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Header Section */}
-        <View style={styles.headerSection}>
-          <Text style={styles.title}>Daftar Akun</Text>
-          <Text style={styles.subtitle}>Buat akun untuk melaporkan bencana</Text>
-        </View>
+      <LinearGradient colors={['#FFF7ED', '#E0F2FE']} style={styles.gradientBg}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              style={styles.backButton}
+            >
+              <Icon name="arrow-back" size={24} color={Colors.text.primary} />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Buat Akun</Text>
+          </View>
 
-        {/* Register Form */}
-        <Card elevation="medium" padding="large">
-          <Input
-            label="Nama Lengkap"
-            value={formData.nama}
-            onChangeText={(text) => setFormData({ ...formData, nama: text })}
-            placeholder="Masukkan nama lengkap"
-            error={errors.nama}
-            autoCapitalize="words"
-          />
+          <View style={styles.progressContainer}>
+            <View
+              style={[
+                styles.progressDot,
+                step >= 1 && styles.progressDotActive,
+              ]}
+            />
+            <View
+              style={[
+                styles.progressLine,
+                step >= 2 && styles.progressLineActive,
+              ]}
+            />
+            <View
+              style={[
+                styles.progressDot,
+                step >= 2 && styles.progressDotActive,
+              ]}
+            />
+          </View>
+          <Text style={styles.progressText}>Langkah {step} dari 2</Text>
 
-          <Input
-            label="Username"
-            value={formData.username}
-            onChangeText={(text) => setFormData({ ...formData, username: text })}
-            placeholder="Masukkan username"
-            error={errors.username}
-            autoCapitalize="none"
-          />
+          {step === 1 ? renderStepOne() : renderStepTwo()}
 
-          <Input
-            label="Email"
-            value={formData.email}
-            onChangeText={(text) => setFormData({ ...formData, email: text })}
-            placeholder="contoh@email.com"
-            error={errors.email}
-            keyboardType="email-address"
-            autoCapitalize="none"
-          />
-
-          <Input
-            label="Nomor Telepon"
-            value={formData.no_telepon}
-            onChangeText={(text) => setFormData({ ...formData, no_telepon: text })}
-            placeholder="08123456789"
-            keyboardType="phone-pad"
-          />
-
-          <Input
-            label="Alamat"
-            value={formData.alamat}
-            onChangeText={(text) => setFormData({ ...formData, alamat: text })}
-            placeholder="Masukkan alamat lengkap"
-            multiline
-            numberOfLines={3}
-          />
-
-          {/* Form Wilayah */}
-          <Text style={styles.sectionTitle}>Wilayah</Text>
-
-          <Dropdown
-            label="Provinsi"
-            placeholder="Pilih Provinsi"
-            items={provinsiList?.map((item) => ({ label: item.nama, value: item.id })) || []}
-            value={selectedProvinsi}
-            onSelect={handleProvinsiSelect}
-            error={!selectedProvinsi && errors.id_desa ? 'Provinsi wajib dipilih' : undefined}
-            disabled={!provinsiList || provinsiList.length === 0}
-          />
-
-          <Dropdown
-            label="Kabupaten/Kota"
-            placeholder="Pilih Kabupaten/Kota"
-            items={kabupatenList?.map((item) => ({ label: item.nama, value: item.id })) || []}
-            value={selectedKabupaten}
-            onSelect={handleKabupatenSelect}
-            error={!selectedKabupaten && selectedProvinsi && errors.id_desa ? 'Kabupaten wajib dipilih' : undefined}
-            disabled={!selectedProvinsi || !kabupatenList || kabupatenList.length === 0}
-          />
-
-          <Dropdown
-            label="Kecamatan"
-            placeholder="Pilih Kecamatan"
-            items={kecamatanList?.map((item) => ({ label: item.nama, value: item.id })) || []}
-            value={selectedKecamatan}
-            onSelect={handleKecamatanSelect}
-            error={!selectedKecamatan && selectedKabupaten && errors.id_desa ? 'Kecamatan wajib dipilih' : undefined}
-            disabled={!selectedKabupaten || !kecamatanList || kecamatanList.length === 0}
-          />
-
-          <Dropdown
-            label="Desa/Kelurahan"
-            placeholder="Pilih Desa/Kelurahan"
-            items={desaList?.map((item) => ({ label: item.nama, value: item.id })) || []}
-            value={selectedDesa}
-            onSelect={handleDesaSelect}
-            error={errors.id_desa}
-            disabled={!selectedKecamatan || !desaList || desaList.length === 0}
-          />
-
-          <Input
-            label="Kata Sandi"
-            value={formData.password}
-            onChangeText={(text) => setFormData({ ...formData, password: text })}
-            placeholder="Minimal 6 karakter"
-            secureTextEntry
-            error={errors.password}
-          />
-
-          <Input
-            label="Konfirmasi Kata Sandi"
-            value={formData.password_confirmation}
-            onChangeText={(text) =>
-              setFormData({ ...formData, password_confirmation: text })
-            }
-            placeholder="Ulangi kata sandi"
-            secureTextEntry
-            error={errors.password_confirmation}
-          />
-
-          <Button
-            title="Daftar"
-            onPress={handleRegister}
-            loading={isLoading}
-            fullWidth
-            size="large"
-          />
-        </Card>
-
-        {/* Login Button */}
-        <Button
-          title="Sudah Memiliki Akun? Masuk"
-          onPress={() => navigation.navigate('Login' as never)}
-          variant="outline"
-          size="large"
-          fullWidth
-        />
-      </ScrollView>
+          {step === 1 && (
+            <View style={styles.loginContainer}>
+              <Text style={styles.loginText}>Sudah punya akun? </Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+                <Text style={styles.loginLink}>Masuk di sini</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </ScrollView>
+      </LinearGradient>
     </KeyboardAvoidingView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background.secondary,
+  },
+  gradientBg: {
+    flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    padding: Spacing.lg,
+    paddingHorizontal: Layout.screenPadding.horizontal,
+    paddingBottom: Spacing['4xl'],
     paddingTop: Spacing.xl,
   },
-  headerSection: {
-    marginBottom: Spacing.lg,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.xl,
   },
-  title: {
+  backButton: {
+    padding: Spacing.sm,
+    marginRight: Spacing.md,
+    backgroundColor: Colors.background.tertiary,
+    borderRadius: BorderRadius.full,
+  },
+  headerTitle: {
     fontFamily: Typography.fontFamily.bold,
-    fontSize: Typography.fontSize['3xl'],
+    fontSize: Typography.fontSize['2xl'],
     color: Colors.text.primary,
-    marginBottom: Spacing.xs,
   },
-  subtitle: {
-    fontFamily: Typography.fontFamily.regular,
-    fontSize: Typography.fontSize.base,
-    color: Colors.text.secondary,
-  },
-  sectionTitle: {
-    fontFamily: Typography.fontFamily.semibold,
-    fontSize: Typography.fontSize.lg,
-    color: Colors.text.primary,
-    marginTop: Spacing.lg,
+  progressContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: Spacing.sm,
   },
+  progressDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: Colors.background.input,
+  },
+  progressDotActive: {
+    backgroundColor: Colors.accent.red,
+    shadowColor: Colors.accent.red,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  progressLine: {
+    width: 40,
+    height: 3,
+    backgroundColor: Colors.background.input,
+    marginHorizontal: 4,
+  },
+  progressLineActive: {
+    backgroundColor: Colors.accent.red,
+  },
+  progressText: {
+    fontFamily: Typography.fontFamily.medium,
+    fontSize: Typography.fontSize.xs,
+    color: Colors.text.tertiary,
+    textAlign: 'center',
+    marginBottom: Spacing.xl,
+  },
+  formContainer: {
+    backgroundColor: Colors.background.secondary,
+    padding: Spacing.xl,
+    borderRadius: BorderRadius.xl,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
+    elevation: 8,
+    shadowColor: Colors.shadow.default,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+  },
+  sectionTitle: {
+    fontFamily: Typography.fontFamily.bold,
+    fontSize: Typography.fontSize.lg,
+    color: Colors.text.primary,
+    marginBottom: Spacing.xl,
+    textAlign: 'center',
+  },
+  inputLabel: {
+    fontFamily: Typography.fontFamily.medium,
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.primary,
+    marginBottom: Spacing.xs,
+    marginTop: Spacing.sm,
+  },
+  pickerWrapper: {
+    marginBottom: Spacing.xl,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    marginTop: Spacing.md,
+  },
+  actionButtonLeft: {
+    flex: 1,
+    marginRight: Spacing.md,
+  },
+  actionButtonRight: {
+    flex: 1,
+  },
+  loginContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: Spacing['2xl'],
+  },
+  loginText: {
+    fontFamily: Typography.fontFamily.regular,
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.secondary,
+  },
+  loginLink: {
+    fontFamily: Typography.fontFamily.bold,
+    fontSize: Typography.fontSize.sm,
+    color: Colors.primaryLight,
+  },
 });
-
-export default RegisterScreen;

@@ -9,7 +9,15 @@
       "Bash(ls:*)",
       "Bash(gradlew:*)",
       "Bash(cmd.exe:*)",
-      "Bash(del:*)"
+      "Bash(del:*)",
+      "Bash(npx expo start:*)",
+      "Bash(timeout 5 2)",
+      "Bash(nul:*)",
+      "Bash(npx react-native start:*)",
+      "Bash(timeout 3 2)",
+      "Bash(taskkill:*)",
+      "Bash(npx react-native bundle:*)",
+      "Bash(timeout:*)"
     ],
     "deny": [],
     "ask": []

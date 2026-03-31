@@ -1,8 +1,12 @@
 export { default as Button } from './Button';
 export { default as Input } from './Input';
 export { default as Card } from './Card';
-export { default as Loading } from './Loading';
 export { default as Badge } from './Badge';
+export { default as Loading } from './Loading';
 export { default as Header } from './Header';
 export { default as EmptyState } from './EmptyState';
 export { default as Dropdown } from './Dropdown';
+export { GradientCard } from './GradientCard';
+export { SkeletonLoader } from './SkeletonLoader';
+export { SplashScreen } from './SplashScreen';
+export { MagnitudeIndicator } from './MagnitudeIndicator';

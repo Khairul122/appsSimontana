@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { StatusBar, StyleSheet } from 'react-native';
+import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/context/AuthContext';
 import { QueryProvider } from './src/context/QueryProvider';
@@ -20,7 +20,7 @@ function App() {
         <AuthProvider>
           <StatusBar
             barStyle="dark-content"
-            backgroundColor={Colors.white}
+            backgroundColor={Colors.background.primary}
           />
           <RootNavigator />
         </AuthProvider>
@@ -28,11 +28,4 @@ function App() {
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
 export default App;

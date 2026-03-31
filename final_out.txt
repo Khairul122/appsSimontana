@@ -1,0 +1,105 @@
+FAIL __tests__/api/bmkgService.test.ts
+  ● bmkgService › should get gempa terbaru with correct URL prefix and data structure
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "/bmkg/gempa/terbaru", {"skipAuth": true}
+    Received: "/bmkg/gempa/terbaru", undefined, {"skipAuth": true}
+
+    Number of calls: 1
+
+    [0m [90m 29 |[39m     
+     [90m 30 |[39m     [90m// It should hit /bmkg/gempa/terbaru[39m
+    [31m[1m>[22m[39m[90m 31 |[39m     expect(apiClient[33m.[39m[36mget[39m)[33m.[39mtoHaveBeenCalledWith([32m'/bmkg/gempa/terbaru'[39m[33m,[39m { skipAuth[33m:[39m [36mtrue[39m })[33m;[39m
+     [90m    |[39m                           [31m[1m^[22m[39m
+     [90m 32 |[39m     
+     [90m 33 |[39m     [90m// It should return the flat data object instead of response.data.Infogempa.gempa[39m
+     [90m 34 |[39m     expect(result)[33m.[39mtoEqual(mockResponse[33m.[39mdata)[33m;[39m[0m
+
+      at Object.toHaveBeenCalledWith (__tests__/api/bmkgService.test.ts:31:27)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● bmkgService › should fetch prakiraan cuaca with wilayah_id param
+
+    TypeError: _bmkgService.bmkgService.getPrakiraan is not a function
+
+    [0m [90m 45 |[39m     (apiClient[33m.[39m[36mget[39m [36mas[39m jest[33m.[39m[33mMock[39m)[33m.[39mmockResolvedValueOnce({ data[33m:[39m mockResponse })[33m;[39m
+     [90m 46 |[39m
+    [31m[1m>[22m[39m[90m 47 |[39m     [36mconst[39m result [33m=[39m [36mawait[39m bmkgService[33m.[39mgetPrakiraan([32m'11.08.01.2001'[39m)[33m;[39m
+     [90m    |[39m                                      [31m[1m^[22m[39m
+     [90m 48 |[39m
+     [90m 49 |[39m     expect(apiClient[33m.[39m[36mget[39m)[33m.[39mtoHaveBeenCalledWith([32m'/bmkg/prakiraan-cuaca'[39m[33m,[39m { 
+     [90m 50 |[39m       params[33m:[39m { wilayah_id[33m:[39m [32m'11.08.01.2001'[39m }[33m,[39m[0m
+
+      at Object.getPrakiraan (__tests__/api/bmkgService.test.ts:47:38)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL __tests__/api/authService.test.ts
+  ● authService › login should store ACCESS_TOKEN and return user data
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "ACCESS_TOKEN", "mock-jwt-token-123"
+
+    Number of calls: 0
+
+    [0m [90m 46 |[39m
+     [90m 47 |[39m     [90m// Should only store ACCESS_TOKEN, not REFRESH_TOKEN[39m
+    [31m[1m>[22m[39m[90m 48 |[39m     expect([33mAsyncStorage[39m[33m.[39msetItem)[33m.[39mtoHaveBeenCalledWith([32m'ACCESS_TOKEN'[39m[33m,[39m [32m'mock-jwt-token-123'[39m)[33m;[39m
+     [90m    |[39m                                  [31m[1m^[22m[39m
+     [90m 49 |[39m     expect([33mAsyncStorage[39m[33m.[39msetItem)[33m.[39mnot[33m.[39mtoHaveBeenCalledWith([32m'REFRESH_TOKEN'[39m[33m,[39m expect[33m.[39manything())[33m;[39m
+     [90m 50 |[39m
+     [90m 51 |[39m     [90m// Should return the AuthResponse[39m[0m
+
+      at Object.toHaveBeenCalledWith (__tests__/api/authService.test.ts:48:34)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● authService › logout should remove ACCESS_TOKEN
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    Expected: "ACCESS_TOKEN"
+
+    Number of calls: 0
+
+    [0m [90m 59 |[39m
+     [90m 60 |[39m     expect(apiClient[33m.[39mpost)[33m.[39mtoHaveBeenCalledWith([32m'/auth/logout'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 61 |[39m     expect([33mAsyncStorage[39m[33m.[39mremoveItem)[33m.[39mtoHaveBeenCalledWith([32m'ACCESS_TOKEN'[39m)[33m;[39m
+     [90m    |[39m                                     [31m[1m^[22m[39m
+     [90m 62 |[39m   })[33m;[39m
+     [90m 63 |[39m })[33m;[39m
+     [90m 64 |[39m[0m
+
+      at Object.toHaveBeenCalledWith (__tests__/api/authService.test.ts:61:37)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/api/laporanService.test.ts
+  ● laporanService › createLaporanWithPhoto should map fields correctly to FormData
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+    [0m [90m 54 |[39m     expect(formData[33m.[39mdata[[32m'id_desa'[39m])[33m.[39mtoBe([32m'15'[39m)[33m;[39m
+     [90m 55 |[39m     expect(formData[33m.[39mdata[[32m'tingkat_keparahan'[39m])[33m.[39mtoBe([32m'tinggi'[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 56 |[39m     expect(formData[33m.[39mdata[[32m'foto'[39m])[33m.[39mtoBeDefined()[33m;[39m
+     [90m    |[39m                                   [31m[1m^[22m[39m
+     [90m 57 |[39m     
+     [90m 58 |[39m     expect(result)[33m.[39mtoEqual(mockResponse[33m.[39mdata)[33m;[39m
+     [90m 59 |[39m   })[33m;[39m[0m
+
+      at Object.toBeDefined (__tests__/api/laporanService.test.ts:56:35)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 3 failed, 3 total
+Tests:       5 failed, 5 total
+Snapshots:   0 total
+Time:        2.905 s
+Ran all test suites matching /__tests__\\api/i.

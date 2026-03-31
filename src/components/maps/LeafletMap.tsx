@@ -1,26 +1,50 @@
 import React, { useRef } from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
-import type { WebViewMessageEvent } from 'react-native-webview';
 
 interface LeafletMapProps {
   latitude: number;
   longitude: number;
+  zoom?: number;
   markerTitle?: string;
   markerDescription?: string;
   markerColor?: string;
+  fitToMarkers?: boolean;
+  markers?: Array<{
+    latitude: number;
+    longitude: number;
+    title?: string;
+    description?: string;
+    color?: string;
+  }>;
 }
 
 const LeafletMap: React.FC<LeafletMapProps> = ({
   latitude,
   longitude,
+  zoom = 8,
   markerTitle,
   markerDescription,
   markerColor = '#FF0000',
+  fitToMarkers = true,
+  markers,
 }) => {
   const webViewRef = useRef<WebView>(null);
 
   // HTML content with Leaflet.js
+  const markerPayload =
+    Array.isArray(markers) && markers.length > 0
+      ? markers
+      : [
+          {
+            latitude,
+            longitude,
+            title: markerTitle,
+            description: markerDescription,
+            color: markerColor,
+          },
+        ];
+
   const html = `
     <!DOCTYPE html>
     <html>
@@ -59,7 +83,7 @@ const LeafletMap: React.FC<LeafletMapProps> = ({
         // Initialize map
         const map = L.map('map', {
           center: [${latitude}, ${longitude}],
-          zoom: 8,
+          zoom: ${zoom},
           zoomControl: true,
         });
 
@@ -69,16 +93,42 @@ const LeafletMap: React.FC<LeafletMapProps> = ({
           maxZoom: 19,
         }).addTo(map);
 
-        // Add marker
-        const marker = L.marker([${latitude}, ${longitude}]).addTo(map);
+        const markers = ${JSON.stringify(markerPayload)};
+        const bounds = [];
 
-        ${markerTitle ? `marker.bindPopup('<b>${markerTitle}</b>${markerDescription ? '<br>' + markerDescription : ''}').openPopup();` : ''}
+        markers.forEach((item, index) => {
+          if (typeof item.latitude !== 'number' || typeof item.longitude !== 'number') {
+            return;
+          }
 
-        // Fit map to marker
-        map.fitBounds([
-          [${latitude - 0.5}, ${longitude - 0.5}],
-          [${latitude + 0.5}, ${longitude + 0.5}]
-        ], { padding: [50, 50] });
+          const circleMarker = L.circleMarker([item.latitude, item.longitude], {
+            radius: 7,
+            color: item.color || '${markerColor}',
+            fillColor: item.color || '${markerColor}',
+            fillOpacity: 0.85,
+            weight: 1,
+          }).addTo(map);
+
+          const popupLines = [];
+          if (item.title) popupLines.push('<b>' + item.title + '</b>');
+          if (item.description) popupLines.push(item.description);
+          if (popupLines.length > 0) {
+            circleMarker.bindPopup(popupLines.join('<br>'));
+            if (index === 0) {
+              circleMarker.openPopup();
+            }
+          }
+
+          bounds.push([item.latitude, item.longitude]);
+        });
+
+        const fitToMarkers = ${fitToMarkers ? 'true' : 'false'};
+
+        if (fitToMarkers && bounds.length > 1) {
+          map.fitBounds(bounds, { padding: [36, 36] });
+        } else if (fitToMarkers && bounds.length === 1) {
+          map.setView(bounds[0], ${zoom});
+        }
       </script>
     </body>
     </html>

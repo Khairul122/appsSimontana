@@ -27,12 +27,16 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
   if (!gempa) return null;
 
   // Parse coordinates from "4.75,96.81" format
-  const parseCoordinates = (coordinates: string): { latitude: number; longitude: number } | null => {
+  const parseCoordinates = (
+    coordinates: string,
+  ): { latitude: number; longitude: number } | null => {
     try {
-      const [lat, lng] = coordinates.split(',').map((coord) => parseFloat(coord.trim()));
+      const [lat, lng] = coordinates
+        .split(',')
+        .map(coord => parseFloat(coord.trim()));
       if (isNaN(lat) || isNaN(lng)) return null;
       return { latitude: lat, longitude: lng };
-    } catch (error) {
+    } catch {
       return null;
     }
   };
@@ -89,7 +93,9 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
         ) : (
           <View style={styles.mapPlaceholder}>
             <Text style={styles.mapPlaceholderIcon}>⚠️</Text>
-            <Text style={styles.mapPlaceholderText}>Koordinat tidak tersedia</Text>
+            <Text style={styles.mapPlaceholderText}>
+              Koordinat tidak tersedia
+            </Text>
           </View>
         )}
 
@@ -98,7 +104,12 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
           <Card elevation="medium" padding="medium">
             {/* Magnitude & Badge */}
             <View style={styles.gempaHeader}>
-              <View style={[styles.magnitudeBadge, { backgroundColor: getMagnitudeColor(gempa.Magnitude) }]}>
+              <View
+                style={[
+                  styles.magnitudeBadge,
+                  { backgroundColor: getMagnitudeColor(gempa.Magnitude) },
+                ]}
+              >
                 <Text style={styles.magnitudeText}>M {gempa.Magnitude}</Text>
               </View>
               {isFelt() && (
@@ -113,7 +124,9 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
             <View style={styles.detailsSection}>
               <View style={styles.detailRow}>
                 <Text style={styles.detailIcon}>📅</Text>
-                <Text style={styles.detailText}>{gempa.Tanggal}, {gempa.Jam}</Text>
+                <Text style={styles.detailText}>
+                  {gempa.Tanggal}, {gempa.Jam}
+                </Text>
               </View>
 
               <View style={styles.detailRow}>
@@ -134,7 +147,8 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
                 <View style={styles.detailRow}>
                   <Text style={styles.detailIcon}>🌍</Text>
                   <Text style={styles.detailText}>
-                    {coordinates.latitude.toFixed(4)}, {coordinates.longitude.toFixed(4)}
+                    {coordinates.latitude.toFixed(4)},{' '}
+                    {coordinates.longitude.toFixed(4)}
                   </Text>
                 </View>
               )}
@@ -179,7 +193,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: Spacing.lg,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.background.secondary,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border.light,
     paddingTop: Spacing.xl,
@@ -239,7 +253,7 @@ const styles = StyleSheet.create({
   magnitudeText: {
     fontFamily: Typography.fontFamily.bold,
     fontSize: Typography.fontSize.xl,
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   location: {
     fontFamily: Typography.fontFamily.semibold,
@@ -281,7 +295,7 @@ const styles = StyleSheet.create({
   potensiText: {
     fontFamily: Typography.fontFamily.regular,
     fontSize: Typography.fontSize.sm,
-    color: Colors.warning,
+    color: Colors.status.warning,
   },
   dirasakanSection: {
     marginTop: Spacing.sm,
@@ -298,7 +312,7 @@ const styles = StyleSheet.create({
   dirasakanText: {
     fontFamily: Typography.fontFamily.regular,
     fontSize: Typography.fontSize.sm,
-    color: Colors.info,
+    color: Colors.status.info,
   },
   closeButtonBottom: {
     backgroundColor: Colors.primary,
@@ -311,7 +325,7 @@ const styles = StyleSheet.create({
   closeButtonBottomText: {
     fontFamily: Typography.fontFamily.semibold,
     fontSize: Typography.fontSize.base,
-    color: Colors.white,
+    color: Colors.text.primary,
   },
 });
 

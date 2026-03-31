@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, ViewStyle } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { Colors, Typography, Spacing } from '../../theme';
 import Button from './Button';
 
@@ -7,6 +8,7 @@ export interface EmptyStateProps {
   title: string;
   message?: string;
   image?: any;
+  icon?: string; // Added icon prop
   actionLabel?: string;
   onAction?: () => void;
   style?: ViewStyle;
@@ -16,6 +18,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   title,
   message,
   image,
+  icon,
   actionLabel,
   onAction,
   style,
@@ -23,6 +26,12 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <View style={[styles.container, style]}>
       {image && <Image source={image} style={styles.image} resizeMode="contain" />}
+      
+      {icon && !image && (
+        <View style={styles.iconContainer}>
+          <Icon name={icon} size={64} color={Colors.text.tertiary} />
+        </View>
+      )}
 
       <Text style={styles.title}>{title}</Text>
 
@@ -47,12 +56,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: Spacing.xl,
-    backgroundColor: Colors.background.primary,
+    backgroundColor: 'transparent',
   },
   image: {
     width: 200,
     height: 200,
     marginBottom: Spacing.xl,
+  },
+  iconContainer: {
+    marginBottom: Spacing.lg,
+    opacity: 0.8,
   },
   title: {
     fontFamily: Typography.fontFamily.semibold,
@@ -68,9 +81,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: Spacing.xl,
     paddingHorizontal: Spacing.lg,
+    lineHeight: 22,
   },
   button: {
-    marginTop: Spacing.lg,
+    marginTop: Spacing.md,
   },
 });
 
