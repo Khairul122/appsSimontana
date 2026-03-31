@@ -24,7 +24,6 @@ export default function RegisterScreen() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
 
-  // Form State
   const [nama, setNama] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');

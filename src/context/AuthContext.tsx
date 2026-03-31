@@ -36,7 +36,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [justLoggedIn, setJustLoggedIn] = useState(false);
 
-  // Load user from storage on app start
   useEffect(() => {
     loadUserFromStorage();
   }, []);
@@ -48,11 +47,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       if (userData && isAuth) {
         try {
-          // Verify token with backend
           await authService.checkToken();
           setUser(userData);
         } catch {
-          // Token is invalid/expired
           console.log('Token check failed, logging out');
           await authService.logout();
           setUser(null);
@@ -80,11 +77,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   ): Promise<RegisterResponse> => {
     try {
       const registerData = await authService.register(userData);
-
-      // DO NOT auto-login after registration
-      // User must login manually with their credentials
-      // This is expected behavior since backend doesn't return token on registration
-
       return registerData;
     } catch (error) {
       throw error;
@@ -99,7 +91,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setJustLoggedIn(false);
     } catch (error) {
       console.error('Logout error:', error);
-      // Clear local state even if API call fails
       setUser(null);
       setJustLoggedIn(false);
     }
@@ -115,7 +106,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(userData);
     } catch (error) {
       console.error('Error refreshing user:', error);
-      // If refresh fails, clear user data
       await logout();
     }
   };
@@ -135,7 +125,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-// Custom hook to use auth context
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (context === undefined) {

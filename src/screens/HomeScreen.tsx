@@ -149,6 +149,18 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const [isEmergencyModalVisible, setIsEmergencyModalVisible] =
     React.useState(false);
+  const groupedEmergencyContacts = React.useMemo(() => {
+    return EMERGENCY_CONTACTS.reduce<Record<string, EmergencyContact[]>>(
+      (acc, item) => {
+        if (!acc[item.region]) {
+          acc[item.region] = [];
+        }
+        acc[item.region].push(item);
+        return acc;
+      },
+      {},
+    );
+  }, []);
 
   const {
     data: gempaData,
@@ -176,7 +188,6 @@ export default function HomeScreen() {
     Alert.alert('Nomor Disalin', `${number} berhasil disalin.`);
   };
 
-  // Pulse animation for high magnitude earthquake
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -318,7 +329,6 @@ export default function HomeScreen() {
       <View style={styles.content}>
         {renderEmergencyBanner()}
 
-        {/* Quick Actions */}
         <View style={styles.quickActionsContainer}>
           <QuickAction
             icon="call"
@@ -346,7 +356,6 @@ export default function HomeScreen() {
           />
         </View>
 
-        {/* Section: Info Gempa Terbaru */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Info Gempa Terbaru</Text>
           <TouchableOpacity onPress={() => navigation.navigate('Gempa')}>
@@ -399,7 +408,6 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        {/* Section: Peringatan Dini */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Peringatan Dini Cuaca</Text>
           <TouchableOpacity
@@ -468,24 +476,32 @@ export default function HomeScreen() {
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              {EMERGENCY_CONTACTS.map((item, index) => (
-                <View
-                  key={`${item.region}-${item.agency}-${index}`}
-                  style={styles.contactItem}
-                >
-                  <Text style={styles.contactRegion}>{item.region}</Text>
-                  <Text style={styles.contactAgency}>{item.agency}</Text>
-                  <View style={styles.contactNumberRow}>
-                    <Text style={styles.contactNumber}>{item.number}</Text>
-                    <TouchableOpacity
-                      style={styles.copyButton}
-                      onPress={() => handleCopyNumber(item.number)}
-                    >
-                      <Text style={styles.copyButtonText}>Salin</Text>
-                    </TouchableOpacity>
+              {Object.entries(groupedEmergencyContacts).map(
+                ([region, contacts]) => (
+                  <View key={region} style={styles.contactGroup}>
+                    <Text style={styles.contactGroupTitle}>{region}</Text>
+                    {contacts.map((item, index) => (
+                      <View
+                        key={`${item.region}-${item.agency}-${index}`}
+                        style={styles.contactItem}
+                      >
+                        <Text style={styles.contactAgency}>{item.agency}</Text>
+                        <View style={styles.contactNumberRow}>
+                          <Text style={styles.contactNumber}>
+                            {item.number}
+                          </Text>
+                          <TouchableOpacity
+                            style={styles.copyButton}
+                            onPress={() => handleCopyNumber(item.number)}
+                          >
+                            <Text style={styles.copyButtonText}>Salin</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    ))}
                   </View>
-                </View>
-              ))}
+                ),
+              )}
             </ScrollView>
           </View>
         </View>
@@ -772,6 +788,15 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSize.sm,
     color: Colors.primary,
   },
+  contactGroup: {
+    marginBottom: Spacing.sm,
+  },
+  contactGroupTitle: {
+    fontFamily: Typography.fontFamily.bold,
+    fontSize: Typography.fontSize.base,
+    color: Colors.primary,
+    marginBottom: Spacing.xs,
+  },
   contactItem: {
     borderWidth: 1,
     borderColor: Colors.border.light,
@@ -779,12 +804,6 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     marginBottom: Spacing.sm,
     backgroundColor: Colors.background.primary,
-  },
-  contactRegion: {
-    fontFamily: Typography.fontFamily.bold,
-    fontSize: Typography.fontSize.sm,
-    color: Colors.primary,
-    marginBottom: 2,
   },
   contactAgency: {
     fontFamily: Typography.fontFamily.medium,

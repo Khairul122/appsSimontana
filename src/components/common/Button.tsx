@@ -53,7 +53,6 @@ const Button: React.FC<ButtonProps> = ({
       baseStyle.width = '100%';
     }
 
-    // Non-gradient and specific variant spacing
     if (disabled || loading) {
       baseStyle.opacity = 0.5;
     }

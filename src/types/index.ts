@@ -1,4 +1,3 @@
-// ==================== AUTH TYPES ====================
 export interface LoginRequest {
   username: string;
   password: string;
@@ -54,7 +53,6 @@ export interface User {
   updated_at: string;
 }
 
-// ==================== LAPORAN TYPES ====================
 export interface Laporan {
   id: number;
   judul_laporan: string;
@@ -151,7 +149,6 @@ export interface RiwayatLaporan {
   waktu_tindakan?: string;
 }
 
-// ==================== KATEGORI BENCANA TYPES ====================
 export interface KategoriBencana {
   id: number;
   nama: string;
@@ -161,7 +158,6 @@ export interface KategoriBencana {
   updated_at: string;
 }
 
-// ==================== BMKG TYPES ====================
 export interface Gempa {
   Tanggal: string;
   Jam: string;
@@ -248,7 +244,6 @@ export interface BMKGCacheStatus {
   cached_endpoints: string[];
 }
 
-// ==================== MONITORING TYPES ====================
 export interface Monitoring {
   id: number;
   laporan_id: number;
@@ -321,7 +316,6 @@ export interface WargaLaporanDetailLengkap {
   }>;
 }
 
-// ==================== WILAYAH TYPES ====================
 export interface Provinsi {
   id: number;
   nama: string;
@@ -361,7 +355,6 @@ export interface WilayahHierarchy {
   desa: Desa;
 }
 
-// ==================== API RESPONSE TYPES ====================
 export interface ApiResponse<T> {
   success?: boolean;
   message?: string;

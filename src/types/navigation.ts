@@ -25,10 +25,9 @@ export type RootStackParamList = {
   LaporanForm: undefined;
   LaporanDetail: { id: number };
   PeringatanDini: undefined;
-  WilayahPicker: undefined; // Optional if we open as modal
+  WilayahPicker: undefined;
 };
 
-// You can also export globally for convenience
 declare global {
   namespace ReactNavigation {
     interface RootParamList extends RootStackParamList {}

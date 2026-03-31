@@ -20,10 +20,8 @@ declare const process:
     }
   | undefined;
 
-// Debug network configuration on app start
 debugNetworkConfig();
 
-// Get API base URL from environment
 const API_BASE_URL =
   process?.env?.API_BASE_URL || 'http://10.48.91.79:8000/api/v1';
 const API_TIMEOUT = parseInt(process?.env?.API_TIMEOUT || '30000', 10);

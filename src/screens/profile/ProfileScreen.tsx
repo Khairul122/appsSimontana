@@ -80,15 +80,11 @@ export const ProfileScreen = () => {
 
     try {
       setIsSaving(true);
-
-      // Call update profile endpoint (assuming PUT /users/profile)
       await apiClient.put(API_ROUTES.USERS.PROFILE, {
         nama,
         no_telepon: telepon,
         alamat,
       });
-
-      // Refresh user data in AuthContext
       await refreshUser();
 
       setIsEditing(false);
@@ -148,7 +144,6 @@ export const ProfileScreen = () => {
             }
             onPress={() => {
               if (isEditing) {
-                // reset
                 setNama(user?.nama || '');
                 setTelepon(user?.no_telepon || '');
                 setAlamat(user?.alamat || '');

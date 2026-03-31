@@ -5,7 +5,6 @@ export const APP_CONFIG = {
 } as const;
 
 export const API_ROUTES = {
-  // Auth
   AUTH: {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
@@ -16,7 +15,6 @@ export const API_ROUTES = {
     CHECK_TOKEN: '/check-token',
   },
 
-  // Laporan
   LAPORAN: {
     LIST: '/laporans',
     BY_PELAPOR: (pelaporId: number) => `/laporans/pelapor/${pelaporId}`,
@@ -30,13 +28,11 @@ export const API_ROUTES = {
     RIWAYAT: (id: number) => `/laporans/${id}/riwayat`,
   },
 
-  // Kategori Bencana
   KATEGORI_BENCANA: {
     LIST: '/kategori-bencana',
     DETAIL: (id: number) => `/kategori-bencana/${id}`,
   },
 
-  // BMKG
   BMKG: {
     PREFIX: '/bmkg',
     SUMMARY: '/bmkg',
@@ -49,7 +45,6 @@ export const API_ROUTES = {
     CACHE_STATUS: '/bmkg/cache/status',
   },
 
-  // Monitoring
   MONITORING: {
     LIST: '/monitoring',
     DETAIL: (id: number) => `/monitoring/${id}`,
@@ -58,14 +53,12 @@ export const API_ROUTES = {
     DELETE: (id: number) => `/monitoring/${id}`,
   },
 
-  // Riwayat Tindakan
   RIWAYAT_TINDAKAN: {
     LIST: '/riwayat-tindakan',
     DETAIL: (id: number) => `/riwayat-tindakan/${id}`,
     CREATE: '/riwayat-tindakan',
   },
 
-  // Tindak Lanjut
   TINDAK_LANJUT: {
     LIST: '/tindak-lanjut',
     DETAIL: (id: number) => `/tindak-lanjut/${id}`,
@@ -74,7 +67,6 @@ export const API_ROUTES = {
     DELETE: (id: number) => `/tindak-lanjut/${id}`,
   },
 
-  // Users
   USERS: {
     LIST: '/users',
     STATISTICS: '/users/statistics',
@@ -84,7 +76,6 @@ export const API_ROUTES = {
     DELETE: (id: number) => `/users/${id}`,
   },
 
-  // Wilayah
   WILAYAH: {
     LIST: '/wilayah',
     DETAIL: (id: number) => `/wilayah/${id}`,

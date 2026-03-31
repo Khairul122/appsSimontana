@@ -8,19 +8,13 @@ import { useAuth } from '../context/AuthContext';
 import { Colors, Spacing, Typography, Layout } from '../theme';
 import { SplashScreen } from '../components/common/SplashScreen';
 import AppDialog from '../components/common/AppDialog';
-
-// Types
 import {
   AuthStackParamList,
   MainTabParamList,
   RootStackParamList,
 } from '../types/navigation';
-
-// Auth Screens
 import LoginScreen from '../screens/auth/LoginScreen';
 import RegisterScreen from '../screens/auth/RegisterScreen';
-
-// Main Screens
 import HomeScreen from '../screens/HomeScreen';
 import LaporanListScreen from '../screens/laporan/LaporanListScreen';
 import LaporanFormScreen from '../screens/laporan/LaporanFormScreen';
@@ -28,7 +22,7 @@ import LaporanDetailScreen from '../screens/laporan/LaporanDetailScreen';
 import GempaScreen from '../screens/bmkg/GempaScreen';
 import CuacaScreen from '../screens/bmkg/CuacaScreen';
 import PeringatanDiniScreen from '../screens/bmkg/PeringatanDiniScreen';
-import ProfileScreen from '../screens/profile/ProfileScreen'; // from Phase 5
+import ProfileScreen from '../screens/profile/ProfileScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -54,7 +48,6 @@ const ProfileTabIcon = ({ color, size }: { color: string; size: number }) => (
   <Icon name="person" size={size} color={color} />
 );
 
-// Auth Stack Navigator
 const AuthNavigator = () => {
   return (
     <AuthStack.Navigator
@@ -69,7 +62,6 @@ const AuthNavigator = () => {
   );
 };
 
-// Main Tab Navigator
 const MainTabNavigator = () => {
   return (
     <Tab.Navigator
@@ -139,7 +131,6 @@ const MainTabNavigator = () => {
   );
 };
 
-// Root Navigator
 const RootNavigator: React.FC = () => {
   const { isAuthenticated, isLoading, justLoggedIn, clearJustLoggedIn } =
     useAuth();

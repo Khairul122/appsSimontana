@@ -36,7 +36,6 @@ export const PeringatanDiniScreen = () => {
   };
 
   const renderAlert = ({ item }: { item: PeringatanDiniAlert }) => {
-    // Basic severity detection based on description text
     const descLower = item.description.toLowerCase();
     let severityColor: string = Colors.status.info;
     let iconName = 'information-circle';
