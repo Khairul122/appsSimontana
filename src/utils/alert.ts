@@ -1,15 +1,6 @@
 import { Alert } from 'react-native';
 
-/**
- * Alert utility for consistent and user-friendly notifications
- */
 export class AppAlert {
-  /**
-   * Show success alert
-   * @param title Alert title
-   * @param message Success message
-   * @param callback Optional callback after OK
-   */
   static success(title: string, message: string, callback?: () => void): void {
     Alert.alert(
       `✅ ${title}`,
@@ -24,16 +15,9 @@ export class AppAlert {
     );
   }
 
-  /**
-   * Show error alert with detailed error message
-   * @param title Alert title
-   * @param error Error object or message
-   * @param callback Optional callback after OK
-   */
   static error(title: string, error: any, callback?: () => void): void {
     let errorMessage = 'Terjadi kesalahan sistem. Mohon mencoba kembali.';
 
-    // Parse error object
     if (typeof error === 'string') {
       errorMessage = error;
     } else if (error?.message) {
@@ -41,7 +25,6 @@ export class AppAlert {
     } else if (error?.response?.data?.message) {
       errorMessage = error.response.data.message;
     } else if (error?.response?.data?.errors) {
-      // Handle Laravel validation errors
       const errors = error.response.data.errors;
       const errorMessages = Object.keys(errors).map(key => {
         const fieldErrors = Array.isArray(errors[key])
@@ -54,7 +37,6 @@ export class AppAlert {
       errorMessage = JSON.stringify(error.response.data);
     }
 
-    // Limit error message length
     if (errorMessage.length > 500) {
       errorMessage = errorMessage.substring(0, 500) + '...';
     }
@@ -72,12 +54,6 @@ export class AppAlert {
     );
   }
 
-  /**
-   * Show info alert
-   * @param title Alert title
-   * @param message Info message
-   * @param callback Optional callback after OK
-   */
   static info(title: string, message: string, callback?: () => void): void {
     Alert.alert(
       `ℹ️ ${title}`,
@@ -92,13 +68,6 @@ export class AppAlert {
     );
   }
 
-  /**
-   * Show warning alert
-   * @param title Alert title
-   * @param message Warning message
-   * @param buttons Optional buttons (default: OK)
-   * @param callback Optional callback after button press
-   */
   static warning(title: string, message: string, callback?: () => void): void {
     Alert.alert(
       `⚠️ ${title}`,
@@ -113,13 +82,6 @@ export class AppAlert {
     );
   }
 
-  /**
-   * Show confirmation alert
-   * @param title Alert title
-   * @param message Confirmation message
-   * @param onConfirm Callback when confirmed
-   * @param onCancel Optional callback when cancelled
-   */
   static confirm(
     title: string,
     message: string,
@@ -144,12 +106,6 @@ export class AppAlert {
     );
   }
 
-  /**
-   * Show delete confirmation alert
-   * @param itemName Name of item to delete
-   * @param onConfirm Callback when confirmed
-   * @param onCancel Optional callback when cancelled
-   */
   static deleteConfirm(
     itemName: string,
     onConfirm: () => void,
@@ -174,11 +130,6 @@ export class AppAlert {
     );
   }
 
-  /**
-   * Show logout confirmation alert
-   * @param onConfirm Callback when confirmed
-   * @param onCancel Optional callback when cancelled
-   */
   static logoutConfirm(onConfirm: () => void, onCancel?: () => void): void {
     Alert.alert(
       '🚪 Konfirmasi Keluar',
@@ -199,7 +150,6 @@ export class AppAlert {
   }
 }
 
-// Convenience functions for quick access
 export const showSuccess = (
   title: string,
   message: string,

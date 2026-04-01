@@ -79,10 +79,6 @@ class BMKGService {
     };
   }
 
-  /**
-   * Get all BMKG data summary
-   * NOTE: BMKG endpoints are public (no authentication required)
-   */
   async getSummary(): Promise<any> {
     try {
       const response = await apiClient.get<{ data: any }>(
@@ -108,11 +104,6 @@ class BMKGService {
     }
   }
 
-  /**
-   * Get latest earthquake
-   * NOTE: BMKG endpoints are public (no authentication required)
-   * Response structure: { success, message, data: { Infogempa: { gempa: {...} } } }
-   */
   async getGempaTerbaru(): Promise<Gempa> {
     try {
       const response = await apiClient.get<{
@@ -128,11 +119,6 @@ class BMKGService {
     }
   }
 
-  /**
-   * Get recent earthquakes
-   * NOTE: BMKG endpoints are public (no authentication required)
-   * Response structure: { success, message, data: { Infogempa: { gempa: [...] } } }
-   */
   async getGempaTerkini(): Promise<Gempa[]> {
     try {
       const response = await apiClient.get<{
@@ -149,11 +135,6 @@ class BMKGService {
     }
   }
 
-  /**
-   * Get felt earthquakes
-   * NOTE: BMKG endpoints are public (no authentication required)
-   * Response structure: { success, message, data: { Infogempa: { gempa: [...] } } }
-   */
   async getGempaDirasakan(): Promise<Gempa[]> {
     try {
       const response = await apiClient.get<{
@@ -170,10 +151,6 @@ class BMKGService {
     }
   }
 
-  /**
-   * Clear BMKG cache
-   * NOTE: BMKG endpoints are public (no authentication required)
-   */
   async clearCache(): Promise<void> {
     try {
       await apiClient.post(API_ROUTES.BMKG.CACHE_CLEAR);
@@ -182,16 +159,12 @@ class BMKGService {
     }
   }
 
-  /**
-   * Get cache status
-   * NOTE: BMKG endpoints are public (no authentication required)
-   */
   async getCacheStatus(): Promise<BMKGCacheStatus> {
     try {
       const response = await apiClient.get<{ data: BMKGCacheStatus }>(
         API_ROUTES.BMKG.CACHE_STATUS,
         undefined,
-        { skipAuth: true }, // Public endpoint
+        { skipAuth: true },
       );
       return unwrapApiData<BMKGCacheStatus>(response);
     } catch (error) {
@@ -199,9 +172,6 @@ class BMKGService {
     }
   }
 
-  /**
-   * Get prakiraan cuaca
-   */
   async getPrakiraanCuaca(wilayahId: string): Promise<CuacaResponse> {
     try {
       const response = await apiClient.get<{ data: CuacaResponse }>(
@@ -252,14 +222,10 @@ class BMKGService {
     }
   }
 
-  // Backward-compatible alias used by tests/older callers
   async getPrakiraan(wilayahId: string): Promise<CuacaResponse> {
     return this.getPrakiraanCuaca(wilayahId);
   }
 
-  /**
-   * Get peringatan dini cuaca
-   */
   async getPeringatanDini(): Promise<PeringatanDiniResponse> {
     try {
       const response = await apiClient.get<{ data: PeringatanDiniResponse }>(

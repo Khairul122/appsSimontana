@@ -251,7 +251,6 @@ export default function LaporanListScreen() {
         />
       )}
 
-      {/* Floating Action Button */}
       <TouchableOpacity
         style={styles.fab}
         activeOpacity={0.8}
@@ -319,7 +318,7 @@ const styles = StyleSheet.create({
   listContainer: {
     padding: Layout.screenPadding.horizontal,
     paddingVertical: Spacing.md,
-    paddingBottom: Spacing['4xl'] * 2, // Extra padding for FAB
+    paddingBottom: Spacing['4xl'] * 2,
   },
   card: {
     backgroundColor: Colors.background.secondary,

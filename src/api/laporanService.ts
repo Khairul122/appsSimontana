@@ -79,9 +79,6 @@ class LaporanService {
     return 0;
   }
 
-  /**
-   * Get all laporan or laporan by pelapor
-   */
   async getLaporans(
     page: number = 1,
     perPage: number = 10,
@@ -133,9 +130,6 @@ class LaporanService {
     }
   }
 
-  /**
-   * Get laporan detail
-   */
   async getLaporanDetail(id: number): Promise<Laporan> {
     try {
       const response = await apiClient.get<{ data: Laporan }>(
@@ -170,9 +164,6 @@ class LaporanService {
     };
   }
 
-  /**
-   * Create new laporan
-   */
   async createLaporan(data: CreateLaporanRequest): Promise<Laporan> {
     try {
       const response = await apiClient.post<{ data: Laporan }>(
@@ -185,9 +176,6 @@ class LaporanService {
     }
   }
 
-  /**
-   * Create laporan with photo
-   */
   async createLaporanWithPhoto(
     data: CreateLaporanRequest,
     photoUri: string,
@@ -338,9 +326,6 @@ class LaporanService {
     }
   }
 
-  /**
-   * Update laporan
-   */
   async updateLaporan(
     id: number,
     data: Partial<CreateLaporanRequest> & { status?: string },
@@ -371,9 +356,6 @@ class LaporanService {
     }
   }
 
-  /**
-   * Delete laporan
-   */
   async deleteLaporan(id: number): Promise<void> {
     try {
       await apiClient.delete(API_ROUTES.LAPORAN.DELETE(id));
@@ -382,9 +364,6 @@ class LaporanService {
     }
   }
 
-  /**
-   * Get laporan riwayat
-   */
   async getRiwayat(id: number): Promise<RiwayatLaporan[]> {
     try {
       const response = await apiClient.get<{ data: RiwayatLaporan[] }>(

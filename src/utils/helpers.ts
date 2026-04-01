@@ -1,9 +1,6 @@
 import { Platform } from 'react-native';
 import { LAPORAN_STATUS } from '../constants';
 
-/**
- * Format date to readable string
- */
 export const formatDate = (dateString: string): string => {
   if (!dateString || dateString === 'null' || dateString === 'undefined') {
     return '-';
@@ -33,9 +30,6 @@ export const formatDate = (dateString: string): string => {
   });
 };
 
-/**
- * Format date to full date string
- */
 export const formatFullDate = (dateString: string): string => {
   if (!dateString || dateString === 'null' || dateString === 'undefined') {
     return '-';
@@ -55,9 +49,6 @@ export const formatFullDate = (dateString: string): string => {
   });
 };
 
-/**
- * Format date to short date string
- */
 export const formatShortDate = (dateString: string): string => {
   if (!dateString || dateString === 'null' || dateString === 'undefined') {
     return '-';
@@ -75,75 +66,57 @@ export const formatShortDate = (dateString: string): string => {
   });
 };
 
-/**
- * Get status color
- */
 export const getStatusColor = (status: string): string => {
   switch (status) {
     case LAPORAN_STATUS.SELESAI:
-      return '#10B981'; // Green
+      return '#10B981';
     case LAPORAN_STATUS.DIPROSES:
-      return '#3B82F6'; // Blue
+      return '#3B82F6';
     case LAPORAN_STATUS.TINDAK_LANJUT:
-      return '#F59E0B'; // Orange
+      return '#F59E0B';
     case LAPORAN_STATUS.MENUNGGU:
-      return '#9CA3AF'; // Gray
+      return '#9CA3AF';
     case LAPORAN_STATUS.DITOLAK:
-      return '#EF4444'; // Red
+      return '#EF4444';
     default:
       return '#9CA3AF';
   }
 };
 
-/**
- * Get status background color
- */
 export const getStatusBackgroundColor = (status: string): string => {
   switch (status) {
     case LAPORAN_STATUS.SELESAI:
-      return '#D1FAE5'; // Light Green
+      return '#D1FAE5';
     case LAPORAN_STATUS.DIPROSES:
-      return '#DBEAFE'; // Light Blue
+      return '#DBEAFE';
     case LAPORAN_STATUS.TINDAK_LANJUT:
-      return '#FEF3C7'; // Light Orange
+      return '#FEF3C7';
     case LAPORAN_STATUS.MENUNGGU:
-      return '#F3F4F6'; // Light Gray
+      return '#F3F4F6';
     case LAPORAN_STATUS.DITOLAK:
-      return '#FEE2E2'; // Light Red
+      return '#FEE2E2';
     default:
       return '#F3F4F6';
   }
 };
 
-/**
- * Validate email format
- */
 export const isValidEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 };
 
-/**
- * Validate phone number
- */
 export const isValidPhone = (phone: string): boolean => {
   const phoneRegex = /^(\+62|62|0)[0-9]{9,12}$/;
   return phoneRegex.test(phone);
 };
 
-/**
- * Format phone number
- */
 export const formatPhoneNumber = (phone: string): string => {
-  // Remove all non-digit characters
   const cleaned = phone.replace(/\D/g, '');
 
-  // Add +62 prefix if starts with 0
   if (cleaned.startsWith('0')) {
     return '+62' + cleaned.substring(1);
   }
 
-  // Add +62 if starts with 62 and no +
   if (cleaned.startsWith('62') && !phone.startsWith('+')) {
     return '+' + cleaned;
   }
@@ -151,59 +124,35 @@ export const formatPhoneNumber = (phone: string): string => {
   return phone;
 };
 
-/**
- * Truncate text
- */
 export const truncateText = (text: string, maxLength: number): string => {
   if (text.length <= maxLength) return text;
   return text.substring(0, maxLength) + '...';
 };
 
-/**
- * Capitalize first letter
- */
 export const capitalize = (text: string): string => {
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 };
 
-/**
- * Get platform-specific value
- */
 export const getPlatformValue = <T>(ios: T, android: T): T => {
   return Platform.OS === 'ios' ? ios : android;
 };
 
-/**
- * Delay execution
- */
 export const delay = (ms: number): Promise<void> => {
   return new Promise(resolve => setTimeout(resolve, ms));
 };
 
-/**
- * Generate random ID
- */
 export const generateId = (): string => {
   return Math.random().toString(36).substring(2, 15);
 };
 
-/**
- * Check if object is empty
- */
 export const isEmpty = (obj: any): boolean => {
   return Object.keys(obj).length === 0;
 };
 
-/**
- * Deep clone object
- */
 export const deepClone = <T>(obj: T): T => {
   return JSON.parse(JSON.stringify(obj));
 };
 
-/**
- * Get initials from name
- */
 export const getInitials = (name: string): string => {
   const words = name.trim().split(' ');
   if (words.length === 1) {
@@ -212,16 +161,13 @@ export const getInitials = (name: string): string => {
   return (words[0].charAt(0) + words[words.length - 1].charAt(0)).toUpperCase();
 };
 
-/**
- * Calculate distance between two coordinates (in km)
- */
 export const calculateDistance = (
   lat1: number,
   lon1: number,
   lat2: number,
   lon2: number,
 ): number => {
-  const R = 6371; // Earth's radius in km
+  const R = 6371;
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
   const a =
@@ -238,9 +184,6 @@ const toRad = (degrees: number): number => {
   return degrees * (Math.PI / 180);
 };
 
-/**
- * Format file size
- */
 export const formatFileSize = (bytes: number): string => {
   if (bytes === 0) return '0 Bytes';
   const k = 1024;
@@ -249,9 +192,6 @@ export const formatFileSize = (bytes: number): string => {
   return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 };
 
-/**
- * Sanitize filename
- */
 export const sanitizeFilename = (filename: string): string => {
   return filename.replace(/[^a-z0-9]/gi, '_').toLowerCase();
 };

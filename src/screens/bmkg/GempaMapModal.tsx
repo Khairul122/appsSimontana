@@ -26,7 +26,6 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
 }) => {
   if (!gempa) return null;
 
-  // Parse coordinates from "4.75,96.81" format
   const parseCoordinates = (
     coordinates: string,
   ): { latitude: number; longitude: number } | null => {
@@ -43,22 +42,19 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
 
   const coordinates = parseCoordinates(gempa.Coordinates);
 
-  // Helper function to get magnitude value
   const getMagnitudeValue = (magnitudeStr: string): number => {
     const parsed = parseFloat(magnitudeStr);
     return isNaN(parsed) ? 0 : parsed;
   };
 
-  // Helper function to get magnitude color
   const getMagnitudeColor = (magnitudeStr: string): string => {
     const magnitude = getMagnitudeValue(magnitudeStr);
-    if (magnitude >= 7.0) return '#DC2626'; // Colors.error
-    if (magnitude >= 6.0) return '#F59E0B'; // Colors.warning
-    if (magnitude >= 5.0) return '#3B82F6'; // Colors.info
-    return '#10B981'; // Colors.success
+    if (magnitude >= 7.0) return '#DC2626';
+    if (magnitude >= 6.0) return '#F59E0B';
+    if (magnitude >= 5.0) return '#3B82F6';
+    return '#10B981';
   };
 
-  // Check if gempa was felt
   const isFelt = (): boolean => {
     return !!gempa.Dirasakan && gempa.Dirasakan.length > 0;
   };
@@ -71,7 +67,6 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
       onRequestClose={onClose}
     >
       <View style={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Peta Gempa</Text>
           <TouchableOpacity style={styles.closeButton} onPress={onClose}>
@@ -79,7 +74,6 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
           </TouchableOpacity>
         </View>
 
-        {/* Map View */}
         {coordinates ? (
           <View style={styles.mapContainer}>
             <LeafletMap
@@ -99,10 +93,8 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
           </View>
         )}
 
-        {/* Earthquake Details */}
         <ScrollView style={styles.detailsContainer}>
           <Card elevation="medium" padding="medium">
-            {/* Magnitude & Badge */}
             <View style={styles.gempaHeader}>
               <View
                 style={[
@@ -117,10 +109,8 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
               )}
             </View>
 
-            {/* Location */}
             <Text style={styles.location}>{gempa.Wilayah}</Text>
 
-            {/* Details */}
             <View style={styles.detailsSection}>
               <View style={styles.detailRow}>
                 <Text style={styles.detailIcon}>📅</Text>
@@ -154,7 +144,6 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
               )}
             </View>
 
-            {/* Potensi */}
             {gempa.Potensi && (
               <View style={styles.potensiSection}>
                 <Text style={styles.potensiLabel}>Potensi:</Text>
@@ -162,7 +151,6 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
               </View>
             )}
 
-            {/* Dirasakan */}
             {gempa.Dirasakan && (
               <View style={styles.dirasakanSection}>
                 <Text style={styles.dirasakanLabel}>Dirasakan:</Text>
@@ -171,7 +159,6 @@ const GempaMapModal: React.FC<GempaMapModalProps> = ({
             )}
           </Card>
 
-          {/* Close Button */}
           <TouchableOpacity style={styles.closeButtonBottom} onPress={onClose}>
             <Text style={styles.closeButtonBottomText}>Tutup</Text>
           </TouchableOpacity>

@@ -277,7 +277,6 @@ const LaporanDetailScreen: React.FC = () => {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Status Badge */}
       <View style={styles.statusSection}>
         <Badge
           text={laporanStatus}
@@ -302,7 +301,6 @@ const LaporanDetailScreen: React.FC = () => {
         )}
       </View>
 
-      {/* Main Info Card */}
       <Card elevation="small" padding="large">
         <Text style={styles.formalHeader}>Rincian Laporan</Text>
         <Text style={styles.title}>{judul}</Text>
@@ -371,13 +369,11 @@ const LaporanDetailScreen: React.FC = () => {
         </View>
       </Card>
 
-      {/* Description Card */}
       <Card elevation="small" padding="large">
         <Text style={styles.sectionTitle}>Deskripsi</Text>
         <Text style={styles.description}>{laporanSource.deskripsi || '-'}</Text>
       </Card>
 
-      {/* Location Card */}
       {hasValidCoordinates && (
         <Card elevation="small" padding="large">
           <Text style={styles.sectionTitle}>Lokasi Kejadian</Text>
@@ -415,7 +411,6 @@ const LaporanDetailScreen: React.FC = () => {
         </Card>
       )}
 
-      {/* Lampiran Card */}
       {(imageAttachments.length > 0 || videoAttachment) && (
         <Card elevation="small" padding="large">
           <Text style={styles.sectionTitle}>Lampiran Bukti</Text>
@@ -479,7 +474,6 @@ const LaporanDetailScreen: React.FC = () => {
         </Card>
       )}
 
-      {/* Detail Tindak Lanjut Card */}
       <Card elevation="small" padding="large">
         <Text style={styles.sectionTitle}>Detail Tindak Lanjut</Text>
         {tindakLanjutItems.length > 0 ? (
@@ -506,7 +500,6 @@ const LaporanDetailScreen: React.FC = () => {
         )}
       </Card>
 
-      {/* Riwayat Tindakan Card */}
       <Card elevation="small" padding="large">
         <Text style={styles.sectionTitle}>Riwayat Tindakan Petugas</Text>
         {riwayatTindakanItems.length > 0 ? (
@@ -538,7 +531,6 @@ const LaporanDetailScreen: React.FC = () => {
         )}
       </Card>
 
-      {/* Action Buttons */}
       <Card elevation="small" padding="medium">
         {canSubmitVerification && (
           <Button

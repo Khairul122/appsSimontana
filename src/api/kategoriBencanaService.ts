@@ -4,9 +4,6 @@ import { API_ROUTES } from '../constants';
 import { KategoriBencana } from '../types';
 
 class KategoriBencanaService {
-  /**
-   * Get all kategori bencana
-   */
   async getKategoriBencana(): Promise<KategoriBencana[]> {
     try {
       const response = await apiClient.get<
@@ -20,9 +17,6 @@ class KategoriBencanaService {
     }
   }
 
-  /**
-   * Get kategori bencana detail
-   */
   async getKategoriBencanaDetail(id: number): Promise<KategoriBencana> {
     try {
       const response = await apiClient.get<

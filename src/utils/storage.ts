@@ -1,15 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/**
- * Safe storage utilities to prevent undefined/null issues
- */
 export class SafeStorage {
-  /**
-   * Safely set item in AsyncStorage
-   * @param key Storage key
-   * @param value Value to store (must not be undefined)
-   * @throws Error if value is undefined
-   */
   static async setItem(key: string, value: string): Promise<void> {
     if (value === undefined || value === null) {
       throw new Error(`Cannot set undefined/null for key: ${key}`);
@@ -17,13 +8,7 @@ export class SafeStorage {
     return await AsyncStorage.setItem(key, value);
   }
 
-  /**
-   * Safely set multiple items in AsyncStorage
-   * @param keyValuePairs Array of [key, value] pairs
-   * @throws Error if any value is undefined
-   */
   static async multiSet(keyValuePairs: [string, string][]): Promise<void> {
-    // Validate all values before setting
     for (const [key, value] of keyValuePairs) {
       if (value === undefined || value === null) {
         throw new Error(`Cannot set undefined/null for key: ${key}`);
@@ -32,11 +17,6 @@ export class SafeStorage {
     return await AsyncStorage.multiSet(keyValuePairs);
   }
 
-  /**
-   * Safely get item from AsyncStorage
-   * @param key Storage key
-   * @returns Value or null if not found
-   */
   static async getItem(key: string): Promise<string | null> {
     try {
       return await AsyncStorage.getItem(key);
@@ -46,10 +26,6 @@ export class SafeStorage {
     }
   }
 
-  /**
-   * Safely remove item from AsyncStorage
-   * @param key Storage key
-   */
   static async removeItem(key: string): Promise<void> {
     try {
       await AsyncStorage.removeItem(key);
@@ -58,10 +34,6 @@ export class SafeStorage {
     }
   }
 
-  /**
-   * Safely remove multiple items from AsyncStorage
-   * @param keys Array of keys to remove
-   */
   static async multiRemove(keys: string[]): Promise<void> {
     try {
       await AsyncStorage.multiRemove(keys);
@@ -70,9 +42,6 @@ export class SafeStorage {
     }
   }
 
-  /**
-   * Clear all items from AsyncStorage
-   */
   static async clear(): Promise<void> {
     try {
       await AsyncStorage.clear();
@@ -81,9 +50,6 @@ export class SafeStorage {
     }
   }
 
-  /**
-   * Get all keys from AsyncStorage
-   */
   static async getAllKeys(): Promise<string[]> {
     try {
       const keys = await AsyncStorage.getAllKeys();

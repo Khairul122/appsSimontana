@@ -28,7 +28,7 @@ export const MagnitudeIndicator: React.FC<MagnitudeIndicatorProps> = ({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: magColor + '20', // 20% opacity background
+          backgroundColor: magColor + '20',
           borderColor: magColor,
         },
       ]}

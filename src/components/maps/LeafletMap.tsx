@@ -31,7 +31,6 @@ const LeafletMap: React.FC<LeafletMapProps> = ({
 }) => {
   const webViewRef = useRef<WebView>(null);
 
-  // HTML content with Leaflet.js
   const markerPayload =
     Array.isArray(markers) && markers.length > 0
       ? markers
@@ -80,14 +79,12 @@ const LeafletMap: React.FC<LeafletMapProps> = ({
     <body>
       <div id="map"></div>
       <script>
-        // Initialize map
         const map = L.map('map', {
           center: [${latitude}, ${longitude}],
           zoom: ${zoom},
           zoomControl: true,
         });
 
-        // Add OpenStreetMap tiles
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '© OpenStreetMap contributors',
           maxZoom: 19,
